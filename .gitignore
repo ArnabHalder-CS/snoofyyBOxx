@@ -1,0 +1,9 @@
+# Ignore backend, local data, and scratch previews for now
+/backend/
+/frontend/
+/templates/
+/docs/
+/assets/
+__pycache__/
+*.pyc
+.DS_Store
