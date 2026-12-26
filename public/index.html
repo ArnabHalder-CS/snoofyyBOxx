@@ -228,10 +228,33 @@
       gap: 18px;
     }
     .dl-os { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; }
+    #hub-labels {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .hub-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(3, 5, 8, 0.78);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+    .hub-tag.breach { border-color: rgba(255, 59, 92, 0.55); color: #ff3b5c; }
+    .hub-tag.core { border-color: rgba(212, 255, 0, 0.65); color: #d4ff00; }
   </style>
 </head>
 <body>
   <canvas id="webgl-bg"></canvas>
+  <div id="hub-labels"></div>
   <div class="wolf-aura"></div>
 
   <header class="topbar">
@@ -342,76 +365,101 @@
         composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.4, 0.6, 0.12));
       }
 
-      // Custom GLSL Shader Flowing Cyber-Terrain
-      const uniforms = {
-        uTime: { value: 0 },
-        uMouse: { value: new THREE.Vector2(0, 0) },
-        uScroll: { value: 0 }
-      };
+      // Subtle Ground Cyber-Grid (No wavy physics hills)
+      const grid = new THREE.GridHelper(180, 75, 0x7dd3fc, 0x0d2130);
+      grid.position.y = -2.8;
+      grid.material.opacity = 0.25;
+      grid.material.transparent = true;
+      scene.add(grid);
 
-      const terrainGeo = new THREE.PlaneGeometry(110, 140, 110, 140);
-      terrainGeo.rotateX(-Math.PI / 2);
+      // Country & Server Hubs across the Cyber Network
+      const hubs = [
+        { name: 'SNOOFYY-CORE [SHIELDED]', pos: new THREE.Vector3(0, -1.6, 0), col: 0xd4ff00, cls: 'core' },
+        { name: 'US-EAST // BREACH BLOCKED', pos: new THREE.Vector3(-11, -1.8, -8), col: 0xff3b5c, cls: 'breach' },
+        { name: 'DE-FRANKFURT // MITM PROBE', pos: new THREE.Vector3(10, -1.8, -10), col: 0xffaa00, cls: 'breach' },
+        { name: 'SG-SINGAPORE // NODE', pos: new THREE.Vector3(-8, -1.8, -24), col: 0x7dd3fc, cls: '' },
+        { name: 'UK-LONDON // NODE', pos: new THREE.Vector3(9, -1.8, -26), col: 0x10b981, cls: '' },
+        { name: 'JP-TOKYO // PHISH ROUTE', pos: new THREE.Vector3(-10, -1.8, -40), col: 0xff3b5c, cls: 'breach' },
+        { name: 'IN-MUMBAI // AEGIS NODE', pos: new THREE.Vector3(6, -1.8, -42), col: 0x7dd3fc, cls: '' },
+        { name: 'AE-DUBAI // GATEWAY', pos: new THREE.Vector3(0, -1.8, -54), col: 0x10b981, cls: '' }
+      ];
 
-      const terrainMat = new THREE.ShaderMaterial({
-        uniforms,
-        wireframe: true,
-        transparent: true,
-        vertexShader: `
-          uniform float uTime;
-          uniform vec2 uMouse;
-          varying float vElev;
-          void main() {
-            vec3 p = position;
-            float wave1 = sin(p.x * 0.22 + uTime * 0.9) * cos(p.z * 0.18 + uTime * 0.7) * 2.2;
-            float wave2 = sin(p.x * 0.55 - uTime * 1.2) * 0.65;
-            float dist = length(p.xz - uMouse * 18.0);
-            float ripple = exp(-dist * 0.12) * sin(dist * 1.2 - uTime * 3.0) * 1.6;
-            p.y += wave1 + wave2 + ripple - 2.5;
-            vElev = p.y;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-          }
-        `,
-        fragmentShader: `
-          uniform float uScroll;
-          varying float vElev;
-          void main() {
-            float t = clamp((vElev + 4.0) / 6.5, 0.0, 1.0);
-            vec3 ice = vec3(0.49, 0.83, 0.99);
-            vec3 emerald = vec3(0.06, 0.72, 0.51);
-            vec3 amber = vec3(1.0, 0.67, 0.0);
-            vec3 base = mix(emerald, ice, t);
-            vec3 col = mix(base, amber, uScroll * 0.75 * t);
-            gl_FragColor = vec4(col, 0.22 + t * 0.68);
-          }
-        `
+      const labelRoot = document.getElementById('hub-labels');
+      const hubEls = [];
+      const shockRings = [];
+
+      hubs.forEach(h => {
+        const node = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.45, 0.25, 6),
+          new THREE.MeshBasicMaterial({ color: h.col })
+        );
+        node.position.copy(h.pos);
+        scene.add(node);
+
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.65, 0.8, 24),
+          new THREE.MeshBasicMaterial({ color: h.col, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(h.pos.x, h.pos.y - 0.1, h.pos.z);
+        scene.add(ring);
+        shockRings.push({ mesh: ring, phase: Math.random() * Math.PI * 2 });
+
+        const tag = document.createElement('div');
+        tag.className = `hub-tag ${h.cls}`;
+        tag.textContent = h.name;
+        labelRoot.appendChild(tag);
+        hubEls.push({ el: tag, pos: h.pos });
       });
-      const terrain = new THREE.Mesh(terrainGeo, terrainMat);
-      terrain.position.z = -30;
-      scene.add(terrain);
 
-      // 2,400 Additive HDR Cyber Particles
-      const pCount = 2400;
+      // Live Curved Attack & Breach Lines between Country Servers
+      const routes = [
+        [1, 0, 0xff3b5c], [2, 0, 0xffaa00], [3, 1, 0x7dd3fc],
+        [4, 2, 0x10b981], [5, 3, 0xff3b5c], [6, 4, 0x7dd3fc],
+        [7, 6, 0x10b981], [5, 0, 0xff3b5c], [2, 4, 0xffaa00]
+      ];
+      const packets = [];
+      routes.forEach(([a, b, col], idx) => {
+        const v1 = hubs[a].pos, v2 = hubs[b].pos;
+        const mid = v1.clone().add(v2).multiplyScalar(0.5);
+        mid.y += 4.2 + (idx % 3) * 1.4;
+        const curve = new THREE.QuadraticBezierCurve3(v1, mid, v2);
+        const line = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(curve.getPoints(44)),
+          new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.65 })
+        );
+        scene.add(line);
+
+        const pkt = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 10, 10),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        scene.add(pkt);
+        packets.push({ mesh: pkt, curve, t: idx * 0.11, speed: 0.006 + (idx % 3) * 0.002 });
+      });
+
+      // Subtle Cyber Particles
+      const pCount = 900;
       const pPos = new Float32Array(pCount * 3);
       for (let i = 0; i < pCount; i++) {
-        pPos[i * 3] = (Math.random() - 0.5) * 90;
-        pPos[i * 3 + 1] = Math.random() * 22;
-        pPos[i * 3 + 2] = 15 - Math.random() * 110;
+        pPos[i * 3] = (Math.random() - 0.5) * 75;
+        pPos[i * 3 + 1] = Math.random() * 18 - 2;
+        pPos[i * 3 + 2] = 12 - Math.random() * 85;
       }
       const pGeo = new THREE.BufferGeometry();
       pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
       const particles = new THREE.Points(
         pGeo,
-        new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.14, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending })
+        new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.11, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending })
       );
       scene.add(particles);
 
-      // GSAP ScrollTrigger Kinetic Panels
       if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
         gsap.registerPlugin(ScrollTrigger);
         gsap.utils.toArray('.glass-panel').forEach(panel => {
           gsap.from(panel, {
-            y: 45, opacity: 0, duration: 0.9, ease: 'power3.out',
-            scrollTrigger: { trigger: panel, start: 'top 82%' }
+            y: 40, opacity: 0, duration: 0.85, ease: 'power3.out',
+            scrollTrigger: { trigger: panel, start: 'top 84%' }
           });
         });
       }
@@ -421,10 +469,6 @@
         const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         targetS = Math.min(1, Math.max(0, window.scrollY / maxS));
       });
-      window.addEventListener('mousemove', e => {
-        uniforms.uMouse.value.x = (e.clientX / window.innerWidth) * 2 - 1;
-        uniforms.uMouse.value.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      });
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
@@ -432,18 +476,37 @@
         if (composer) composer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      const clock = new THREE.Clock();
+      const projVec = new THREE.Vector3();
       function animate() {
-        uniforms.uTime.value = clock.getElapsedTime();
-        curS += (targetS - curS) * 0.05;
-        uniforms.uScroll.value = curS;
+        curS += (targetS - curS) * 0.055;
+        camera.position.z = 16 - curS * 58;
+        camera.position.y = 5.5 - Math.sin(curS * Math.PI) * 1.6;
+        camera.position.x = Math.sin(curS * Math.PI * 1.3) * 3.2;
+        camera.lookAt(0, -1.2, camera.position.z - 20);
 
-        camera.position.z = 18 - curS * 62;
-        camera.position.y = 6.5 - Math.sin(curS * Math.PI) * 2.2;
-        camera.position.x = Math.sin(curS * Math.PI * 1.4) * 4.5;
-        camera.lookAt(0, 0.5, camera.position.z - 22);
+        packets.forEach(p => {
+          p.t = (p.t + p.speed) % 1;
+          p.mesh.position.copy(p.curve.getPointAt(p.t));
+        });
+        shockRings.forEach(r => {
+          r.phase += 0.04;
+          const sc = 1 + (Math.sin(r.phase) * 0.5 + 0.5) * 1.1;
+          r.mesh.scale.set(sc, sc, 1);
+          r.mesh.material.opacity = 0.85 - (sc - 1) * 0.65;
+        });
 
-        particles.rotation.y += 0.0005;
+        // Update 2D HUD Country/Server Labels
+        hubEls.forEach(item => {
+          projVec.copy(item.pos).project(camera);
+          if (projVec.z < 1 && projVec.z > -1) {
+            item.el.style.display = 'block';
+            item.el.style.left = `${(projVec.x * 0.5 + 0.5) * window.innerWidth}px`;
+            item.el.style.top = `${(-projVec.y * 0.5 + 0.5) * window.innerHeight - 14}px`;
+          } else {
+            item.el.style.display = 'none';
+          }
+        });
+
         if (composer) composer.render();
         else renderer.render(scene, camera);
         requestAnimationFrame(animate);
