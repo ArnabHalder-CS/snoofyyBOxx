@@ -7,10 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,700&family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <style>
     :root {
-      --bg: #040608;
-      --surface: #090d12;
+      --bg: #030508;
       --line: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -19,139 +27,127 @@
       --amber: #ffaa00;
       --acid: #d4ff00;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      background:
-        radial-gradient(circle at 18% 12%, rgba(125, 211, 252, 0.08), transparent 38%),
-        radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.07), transparent 40%),
-        #05080d;
+      background: var(--bg);
       color: var(--text);
       font-family: 'Space Grotesk', system-ui, sans-serif;
-      font-size: 15px;
-      line-height: 1.65;
       overflow-x: hidden;
-      position: relative;
     }
-    #ambient-bg {
+    #webgl-bg {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      pointer-events: none;
       z-index: 0;
+      pointer-events: none;
     }
-    body::before {
-      content: "";
+    .wolf-aura {
       position: fixed;
       inset: 0;
-      background: url('./assets/snoofyyBOxx-hexwolf.jpg') center 28% / 680px no-repeat;
-      opacity: 0.11;
-      filter: contrast(1.2) saturate(1.1);
+      background: url('./assets/snoofyyBOxx-hexwolf.jpg') center 38% / 560px no-repeat;
+      opacity: 0.08;
       mix-blend-mode: screen;
       pointer-events: none;
-      z-index: 0;
-    }
-
-    .frame {
-      max-width: 1360px;
-      margin: 0 auto;
-      border-left: 1px solid var(--line);
-      border-right: 1px solid var(--line);
-      position: relative;
       z-index: 1;
     }
 
-    /* Top Bar */
+    /* Floating Header */
     .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 18px 42px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 40px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(4, 6, 8, 0.94);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      z-index: 50;
+      background: linear-gradient(180deg, rgba(3,5,8,0.88) 0%, transparent 100%);
     }
-    .brand-mark {
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      letter-spacing: 0.5px;
-      text-decoration: none;
-      color: var(--text);
-    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+    .brand img { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(125,211,252,0.35); }
+    .brand-mark { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; }
     .brand-mark span {
       font-family: 'Archivo Black', sans-serif;
       background: linear-gradient(90deg, var(--ice), var(--emerald), var(--amber));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .nav-row { display: flex; gap: 36px; font-size: 14px; font-weight: 500; color: var(--muted); }
-    .nav-row a { color: inherit; text-decoration: none; }
-    .nav-row a:hover { color: var(--ice); }
+    .nav-pill {
+      display: flex;
+      gap: 24px;
+      padding: 9px 22px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8, 12, 18, 0.72);
+      backdrop-filter: blur(14px);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .nav-pill a { color: inherit; text-decoration: none; font-weight: 500; }
+    .nav-pill a:hover { color: var(--ice); }
+    @media (max-width: 820px) { .nav-pill { display: none; } }
 
-    .btn-accent {
+    .btn-acid {
       background: var(--acid);
-      color: #040608;
+      color: #030508;
       font-weight: 700;
       font-size: 13px;
-      letter-spacing: 0.5px;
-      padding: 12px 24px;
+      padding: 12px 26px;
+      border-radius: 999px;
       text-decoration: none;
-      border: none;
-      cursor: pointer;
       display: inline-block;
-      box-shadow: 0 0 22px rgba(212, 255, 0, 0.25);
-      transition: opacity 0.15s, box-shadow 0.15s;
+      box-shadow: 0 0 26px rgba(212, 255, 0, 0.32);
     }
-    .btn-accent:hover { background: #e2ff4d; box-shadow: 0 0 28px rgba(212, 255, 0, 0.45); }
+    .btn-acid:hover { background: #e5ff54; box-shadow: 0 0 36px rgba(212, 255, 0, 0.55); }
     .btn-outline {
       border: 1px solid var(--line);
+      background: rgba(8, 12, 18, 0.65);
+      backdrop-filter: blur(10px);
       color: var(--text);
       padding: 12px 24px;
-      text-decoration: none;
-      font-size: 13px;
+      border-radius: 999px;
       font-weight: 600;
-      background: transparent;
-      cursor: pointer;
+      font-size: 13px;
+      text-decoration: none;
       display: inline-block;
     }
     .btn-outline:hover { border-color: var(--ice); color: var(--ice); }
 
-    /* Hero */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      border-bottom: 1px solid var(--line);
-    }
-    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
-    .hero-left {
-      padding: 92px 48px;
-      border-right: 1px solid var(--line);
+    /* Chapters */
+    .chapters { position: relative; z-index: 5; }
+    .chapter {
+      min-height: 100vh;
+      padding: 110px 6vw 64px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 24px;
+      justify-content: flex-end;
+    }
+    .hero-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
+      padding-top: 28px;
+      background: linear-gradient(0deg, rgba(3,5,8,0.88) 0%, transparent 100%);
     }
     .kicker {
       font-family: 'Syne', sans-serif;
       font-style: italic;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--ice);
-      letter-spacing: 1.5px;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
-      transform: skewX(-6deg);
-      display: inline-block;
+      margin-bottom: 10px;
     }
     .mega-title {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: clamp(54px, 6.8vw, 94px);
+      font-size: clamp(56px, 7.8vw, 114px);
       font-weight: 700;
-      line-height: 0.95;
+      line-height: 0.92;
       letter-spacing: -2px;
     }
     .mega-title .brand-pre { color: var(--text); font-weight: 600; }
@@ -160,395 +156,299 @@
       background: linear-gradient(90deg, var(--ice), var(--emerald), var(--amber));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 22px rgba(125, 211, 252, 0.35));
-      letter-spacing: -3px;
+      filter: drop-shadow(0 0 32px rgba(125, 211, 252, 0.4));
     }
     .hero-calli {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
       font-weight: 700;
-      font-size: clamp(28px, 3.2vw, 42px);
+      font-size: clamp(26px, 3vw, 42px);
       color: var(--ice);
-      line-height: 1.1;
-      margin-top: -10px;
+      margin-top: 6px;
     }
-    .hero-sub {
-      color: var(--muted);
-      max-width: 560px;
-      font-size: 17px;
-      line-height: 1.75;
+    .hero-copy {
+      max-width: 450px;
       border-left: 2px solid var(--emerald);
       padding-left: 18px;
-    }
-    .hero-sub em {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 1.3em;
-      color: var(--ice);
-      font-weight: 700;
-    }
-    .hero-sub .hi-white { color: var(--text); font-weight: 600; }
-    .hero-sub .hi-emerald { color: var(--emerald); font-weight: 600; }
-    .hero-sub .hi-amber { color: var(--amber); font-weight: 600; }
-    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
-
-    .hero-right {
-      background: #030406;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .wolf-stage {
-      flex: 1;
-      padding: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-bottom: 1px solid var(--line);
-    }
-    .wolf-stage img { width: 100%; max-width: 340px; object-fit: contain; }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--surface);
-    }
-    .metric { padding: 22px 20px; border-right: 1px solid var(--line); }
-    .metric:last-child { border-right: none; }
-    .metric-val { font-size: 20px; font-weight: 700; color: var(--text); }
-    .metric-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    /* Modules Section */
-    .modules-sec {
-      padding: 84px 48px;
-      border-bottom: 1px solid var(--line);
-    }
-    .sec-head { margin-bottom: 36px; }
-    .sec-head h2 {
-      font-family: 'Michroma', sans-serif;
-      font-size: 28px;
-      font-weight: 400;
-      margin-top: 8px;
-      letter-spacing: -0.5px;
-    }
-    .sec-head h2 em, .console-info h3 em, .term-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 1.48em;
-      color: var(--ice);
-      font-weight: 700;
-    }
-    .term-title { font-size: 28px; line-height: 1.15; margin-bottom: 12px; }
-
-    .tabs-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border: 1px solid var(--line);
-      margin-bottom: 28px;
-    }
-    @media (max-width: 860px) { .tabs-bar { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 560px) { .tabs-bar { grid-template-columns: 1fr; } }
-    .tab-btn {
-      background: var(--bg);
-      border: none;
-      border-right: 1px solid var(--line);
-      padding: 20px 20px;
-      text-align: left;
-      color: var(--muted);
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .tab-btn:last-child { border-right: none; }
-    .tab-btn:hover { background: var(--surface); color: var(--text); }
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: inset 0 -3px 0 var(--amber);
-    }
-    .tab-btn.active span:last-child { color: var(--amber); }
-
-    .console-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.1fr;
-      border: 1px solid var(--line);
-    }
-    @media (max-width: 860px) { .console-grid { grid-template-columns: 1fr; } }
-    .console-info {
-      padding: 36px;
-      border-right: 1px solid var(--line);
-      background: var(--surface);
-    }
-    .console-info h3 {
-      font-family: 'Cinzel', serif;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      margin: 8px 0 12px;
-    }
-    .console-info p { color: var(--muted); margin-bottom: 22px; }
-    .spec-table { width: 100%; border-collapse: collapse; }
-    .spec-table td {
-      padding: 12px 0;
-      border-top: 1px solid var(--line);
-      font-size: 14px;
-    }
-    .spec-table td:first-child { color: var(--muted); width: 36%; }
-    .console-term {
-      padding: 36px;
-      background: #030406;
       font-size: 15px;
-      line-height: 1.9;
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      color: var(--muted);
     }
 
-    /* Download Cards */
+    .chapter-split {
+      justify-content: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 48px;
+    }
+    @media (max-width: 920px) { .chapter-split { grid-template-columns: 1fr; } }
+    .glass-panel {
+      background: rgba(7, 11, 17, 0.72);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      padding: 36px;
+    }
+    .sec-h {
+      font-family: 'Michroma', sans-serif;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+    .sec-h em {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.38em;
+      color: var(--ice);
+      font-weight: 700;
+    }
+    .chap-counter {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(54px, 7vw, 96px);
+      font-weight: 700;
+      color: rgba(248, 250, 252, 0.85);
+      text-align: right;
+    }
+    .chap-counter span { color: var(--amber); }
+
     .dl-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      border: 1px solid var(--line);
+      gap: 18px;
+      margin-top: 28px;
     }
     @media (max-width: 820px) { .dl-grid { grid-template-columns: 1fr; } }
-    .dl-cell {
-      padding: 32px;
-      border-right: 1px solid var(--line);
-      background: var(--bg);
+    .dl-card {
+      background: rgba(7, 11, 17, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      padding: 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 18px;
     }
-    .dl-cell:last-child { border-right: none; }
-    .dl-os { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
-    .dl-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .dl-os { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <canvas id="ambient-bg"></canvas>
+  <canvas id="webgl-bg"></canvas>
+  <div class="wolf-aura"></div>
 
-  <div class="frame">
-    <!-- Top Bar -->
-    <header class="topbar">
-      <a href="#" class="brand-mark">snoofyy<span>BOxx</span></a>
-      <nav class="nav-row">
-        <a href="#modules">What's Inside</a>
-        <a href="#download">Download</a>
-      </nav>
-      <a href="#download" class="btn-accent">Download Free</a>
-    </header>
+  <header class="topbar">
+    <a href="#ch0" class="brand">
+      <img src="./assets/snoofyyBOxx-hexwolf.jpg" alt="snoofyyBOxx" />
+      <div class="brand-mark">snoofyy<span>BOxx</span></div>
+    </a>
+    <nav class="nav-pill">
+      <a href="#ch1">01 // Workspace</a>
+      <a href="#ch2">02 // Aegis NX &times; Sentinel X</a>
+      <a href="#ch3">03 // Download</a>
+    </nav>
+    <a href="#ch3" class="btn-acid">Download Free</a>
+  </header>
 
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-left">
-        <div class="kicker">Free Portable Cyber Workspace</div>
-        <h1 class="mega-title">
-          <span class="brand-pre">snoofyy</span><span class="brand-boxx">BOxx</span>
-        </h1>
-        <div class="hero-calli">Private Cyber Workspace, Zero Trace.</div>
-        <p class="hero-sub">
-          Your private <em>Linux cyber workspace</em> at home. Includes <span class="hi-white">4 real GUI browsers</span>, <span class="hi-emerald">Aegis NX &amp; Sentinel X SOC</span>, and <span class="hi-amber">Auto-VAPT + Mirage Trap</span> &mdash; all in one <span class="hi-white">~1.5 GB package</span>.
+  <main class="chapters">
+    <section class="chapter" id="ch0">
+      <div class="hero-bottom">
+        <div>
+          <div class="kicker">00 / 03 &mdash; Portable Cyber Workspace</div>
+          <h1 class="mega-title">
+            <span class="brand-pre">snoofyy</span><span class="brand-boxx">BOxx</span>
+          </h1>
+          <div class="hero-calli">Private Cyber Workspace, Zero Trace.</div>
+        </div>
+        <div class="hero-copy">
+          Your private Linux cyber workspace at home. Includes <strong style="color:#fff;">4 real GUI browsers</strong>, <strong style="color:var(--emerald);">Aegis NX &amp; Sentinel X SOC</strong>, and <strong style="color:var(--amber);">Auto-VAPT + Mirage Trap</strong> &mdash; all in <strong style="color:#fff;">~1.5 GB</strong>.
+          <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="#ch3" class="btn-acid">Download Free</a>
+            <a href="#ch1" class="btn-outline">Explore System</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter chapter-split" id="ch1">
+      <div class="chap-counter" style="text-align:left;">01 <span>/ 03</span></div>
+      <div class="glass-panel">
+        <div class="kicker">01 / 03 &mdash; Inside The Box</div>
+        <h2 class="sec-h">4 Real Browsers &amp; <em>Built-In VPN</em></h2>
+        <p style="color:var(--muted);">
+          Launch real Linux GUI browsers (Tor, Brave, Firefox, Chrome) inside an isolated RAM-only workspace with built-in Proton/WARP VPN, ProxyChains, and Instant Session Purge.
         </p>
-        <div class="hero-actions">
-          <a href="#download" class="btn-accent">Download for Free</a>
-          <a href="#modules" class="btn-outline">See What's Inside</a>
-        </div>
-      </div>
-
-      <div class="hero-right">
-        <div class="wolf-stage">
-          <img src="./assets/snoofyyBOxx-hexwolf.jpg" alt="snoofyyBOxx Emblem" />
-        </div>
-        <div class="metrics">
-          <div class="metric">
-            <div class="metric-val">~1.5 GB</div>
-            <div class="metric-lbl">Single Download</div>
-          </div>
-          <div class="metric">
-            <div class="metric-val">4 Browsers</div>
-            <div class="metric-lbl">Tor &middot; Brave &middot; Firefox &middot; Chrome</div>
-          </div>
-          <div class="metric">
-            <div class="metric-val" style="color:var(--emerald);">100% Free</div>
-            <div class="metric-lbl">Runs Locally</div>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- What's Inside -->
-    <section class="modules-sec" id="modules">
-      <div class="sec-head">
-        <div class="kicker">What's Inside</div>
-        <h2>Four Engines Built Into <em>One Package</em></h2>
-      </div>
-
-      <div class="tabs-bar">
-        <button class="tab-btn active" onclick="selectTab('cafe', this)">
-          <span>01 &middot; Browsers &amp; VPN</span><span>Privacy</span>
-        </button>
-        <button class="tab-btn" onclick="selectTab('aegis', this)">
-          <span>02 &middot; Aegis NX</span><span>Defense</span>
-        </button>
-        <button class="tab-btn" onclick="selectTab('sentinel', this)">
-          <span>03 &middot; Sentinel X SOC</span><span>Logs</span>
-        </button>
-        <button class="tab-btn" onclick="selectTab('vapt', this)">
-          <span>04 &middot; VAPT &amp; Mirage</span><span>Audit</span>
-        </button>
-      </div>
-
-      <div class="console-grid">
-        <div class="console-info" id="tabInfo">
-          <div class="kicker">Disposable Linux Desktop</div>
-          <h3>4 Real <em>GUI Browsers</em></h3>
-          <p>Open suspicious links or browse privately inside a clean Linux desktop with built-in VPN &amp; Proxy routing, without risking your main Windows or Mac computer.</p>
-          <table class="spec-table">
-            <tr><td>Browsers</td><td>Tor, Brave, Firefox, Chrome</td></tr>
-            <tr><td>VPN &amp; Proxy</td><td>Proton, CF WARP, ProxyChains, Tor</td></tr>
-            <tr><td>Cleanup</td><td>Instant Session Purge on Exit</td></tr>
-          </table>
-        </div>
-        <div class="console-term" id="tabTerm">
-          <div class="term-title">Safe Browsing at Home</div>
-          <div>&bull; Full Linux desktop streamed in one window</div>
-          <div>&bull; Zero files or history left on your main PC</div>
-          <div style="color:var(--emerald); margin-top:10px;">&#10003; Ready in seconds after download</div>
+    <section class="chapter chapter-split" id="ch2">
+      <div class="glass-panel">
+        <div class="kicker">02 / 03 &mdash; Autonomous Defense &amp; SIEM</div>
+        <h2 class="sec-h">Aegis NX &times; <em>Sentinel X</em></h2>
+        <p style="color:var(--muted); margin-bottom:18px;">
+          Real-time MITM &amp; phishing protection, universal file (SHA-256) &amp; link scanning, Splunk-style log correlation, Auto-VAPT PDF reports, and Mirage AI decoy traps &mdash; built natively with zero 6 GB enterprise bloat.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px;">
+          <div style="border:1px solid var(--line); padding:14px; background:rgba(3,5,8,0.65);">
+            <strong style="color:var(--ice);">Aegis NX Shield</strong>
+            <div style="color:var(--muted); margin-top:4px;">Direct IP/domain firewall blocking &amp; threat guard.</div>
+          </div>
+          <div style="border:1px solid var(--line); padding:14px; background:rgba(3,5,8,0.65);">
+            <strong style="color:var(--amber);">Sentinel X &amp; Mirage</strong>
+            <div style="color:var(--muted); margin-top:4px;">Splunk-style log explorer &amp; AI decoy honeypots.</div>
+          </div>
         </div>
       </div>
+      <div class="chap-counter">02 <span>/ 03</span></div>
     </section>
 
-    <!-- Download Section -->
-    <section class="modules-sec" id="download" style="background: var(--surface); border-bottom: none;">
-      <div class="sec-head">
-        <div class="kicker">Free Local Release</div>
-        <h2>Download snoofyyBOxx for <em>Your System</em></h2>
-      </div>
-
+    <section class="chapter" id="ch3" style="justify-content:center;">
+      <div class="kicker">03 / 03 &mdash; Free Local Release</div>
+      <h2 class="sec-h">Download snoofyyBOxx for <em>Your System</em></h2>
       <div class="dl-grid">
-        <div class="dl-cell">
-          <div>
-            <div class="dl-os">Windows</div>
-            <div class="dl-meta">Windows 10 / 11 (64-bit) &middot; 1.52 GB</div>
-          </div>
-          <a href="#download" class="btn-accent" style="text-align:center;" onclick="alert('Windows package (1.52 GB) will be packaged in the build step.'); return false;">Download for Windows</a>
+        <div class="dl-card">
+          <div><div class="dl-os">Windows</div><div style="color:var(--muted);">Windows 10 / 11 (64-bit) &middot; 1.52 GB</div></div>
+          <a href="#ch3" class="btn-acid" style="text-align:center;" onclick="alert('Windows package (1.52 GB) will be packaged in the build step.'); return false;">Download Windows</a>
         </div>
-
-        <div class="dl-cell">
-          <div>
-            <div class="dl-os">Linux</div>
-            <div class="dl-meta">Ubuntu / Debian / Arch &middot; 1.40 GB</div>
-          </div>
-          <a href="#download" class="btn-accent" style="text-align:center;" onclick="alert('Linux package (1.40 GB) will be packaged in the build step.'); return false;">Download for Linux</a>
+        <div class="dl-card">
+          <div><div class="dl-os">Linux</div><div style="color:var(--muted);">Ubuntu / Debian / Arch &middot; 1.40 GB</div></div>
+          <a href="#ch3" class="btn-acid" style="text-align:center;" onclick="alert('Linux package (1.40 GB) will be packaged in the build step.'); return false;">Download Linux</a>
         </div>
-
-        <div class="dl-cell">
-          <div>
-            <div class="dl-os">macOS</div>
-            <div class="dl-meta">Apple Silicon &amp; Intel &middot; 1.58 GB</div>
-          </div>
-          <a href="#download" class="btn-accent" style="text-align:center;" onclick="alert('macOS package (1.58 GB) will be packaged in the build step.'); return false;">Download for macOS</a>
+        <div class="dl-card">
+          <div><div class="dl-os">macOS</div><div style="color:var(--muted);">Apple Silicon &amp; Intel &middot; 1.58 GB</div></div>
+          <a href="#ch3" class="btn-acid" style="text-align:center;" onclick="alert('macOS package (1.58 GB) will be packaged in the build step.'); return false;">Download macOS</a>
         </div>
       </div>
     </section>
-  </div>
+  </main>
 
   <script>
-    const DATA = {
-      cafe: {
-        info: `<div class="kicker">Disposable Linux Desktop</div>
-          <h3>4 Real <em>GUI Browsers</em></h3>
-          <p>Open suspicious links or browse privately inside a clean Linux desktop with built-in VPN &amp; Proxy routing, without risking your main Windows or Mac computer.</p>
-          <table class="spec-table">
-            <tr><td>Browsers</td><td>Tor, Brave, Firefox, Chrome</td></tr>
-            <tr><td>VPN &amp; Proxy</td><td>Proton, CF WARP, ProxyChains, Tor</td></tr>
-            <tr><td>Cleanup</td><td>Instant Session Purge on Exit</td></tr>
-          </table>`,
-        term: `<div class="term-title">Safe Browsing at Home</div>
-          <div>&bull; Full Linux desktop streamed in one window</div>
-          <div>&bull; Zero files or history left on your main PC</div>
-          <div style="color:var(--emerald); margin-top:10px;">&#10003; Ready in seconds after download</div>`
-      },
-      aegis: {
-        info: `<div class="kicker">Active Defense Engine</div>
-          <h3>Aegis NX <em>Shield</em></h3>
-          <p>Real-time protection against MITM, phishing domains, and brute-force attacks with a 1-click Direct Admin Block system.</p>
-          <table class="spec-table">
-            <tr><td>Protection</td><td>MITM, Phishing &amp; Brute-Force Guard</td></tr>
-            <tr><td>Blocking</td><td>Direct IP &amp; Domain Firewall Rules</td></tr>
-            <tr><td>Scanner</td><td>Instant File (SHA-256) &amp; Link Audit</td></tr>
-          </table>`,
-        term: `<div class="term-title">Stop Threats Before They Land</div>
-          <div>&bull; Flags unencrypted HTTP, lookalike TLDs &amp; risky executables</div>
-          <div>&bull; Admin can block any IP or domain in 1 click</div>
-          <div style="color:var(--emerald); margin-top:10px;">&#10003; Zero cloud dependency</div>`
-      },
-      sentinel: {
-        info: `<div class="kicker">Enterprise-Grade SIEM</div>
-          <h3>Sentinel X <em>SOC &amp; Logs</em></h3>
-          <p>Splunk-style searchable log explorer and live analytics engine built in under 50 MB instead of 6 GB of heavy Java tools.</p>
-          <table class="spec-table">
-            <tr><td>Log Reader</td><td>Parses .log, .json, .txt &amp; .csv</td></tr>
-            <tr><td>Visuals</td><td>Live Timelines &amp; Severity Breakdown</td></tr>
-            <tr><td>Forensics</td><td>Packet X-Ray &amp; YARA Malware Triage</td></tr>
-          </table>`,
-        term: `<div class="term-title">Full Visibility, Zero Bloat</div>
-          <div>&bull; Upload any system or web log for instant parsing</div>
-          <div>&bull; Filter Critical, High &amp; Medium events in real time</div>
-          <div style="color:var(--emerald); margin-top:10px;">&#10003; Built-in Digital Forensics Kit</div>`
-      },
-      vapt: {
-        info: `<div class="kicker">Audit &amp; Deception</div>
-          <h3>Auto-VAPT &amp; <em>Mirage Trap</em></h3>
-          <p>Run automated security checks with executive PDF reports, plus deploy fake AI decoy services that trap and profile attackers.</p>
-          <table class="spec-table">
-            <tr><td>Auto-VAPT</td><td>Port Recon, Tech Stack, Headers &amp; PDF</td></tr>
-            <tr><td>Mirage Trap</td><td>Fake SSH, Fake Admin &amp; Canary Files</td></tr>
-            <tr><td>Isolation</td><td>100% Isolated from Host OS</td></tr>
-          </table>`,
-        term: `<div class="term-title">Audit &amp; Outsmart Attackers</div>
-          <div>&bull; Generates clean executive PDF reports in minutes</div>
-          <div>&bull; Silently diverts probes into fake AI decoy shells</div>
-          <div style="color:var(--emerald); margin-top:10px;">&#10003; Ready for authorized testing</div>`
-      }
-    };
-
-    function selectTab(key, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tabInfo').innerHTML = DATA[key].info;
-      document.getElementById('tabTerm').innerHTML = DATA[key].term;
-    }
-
-    // Subtle Luxury Ambient Particle Drift
+    // Custom GLSL Flowing Cyber-Terrain + UnrealBloomPass + GSAP ScrollTrigger
     (function () {
-      const c = document.getElementById('ambient-bg');
-      const ctx = c.getContext('2d');
-      let w, h;
-      const resize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
-      window.addEventListener('resize', resize);
-      resize();
-      const pts = Array.from({ length: 45 }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
-        r: Math.random() * 1.4 + 0.6
-      }));
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = 'rgba(125, 211, 252, 0.28)';
-        pts.forEach(p => {
-          p.x = (p.x + p.vx + w) % w;
-          p.y = (p.y + p.vy + h) % h;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        });
-        requestAnimationFrame(draw);
+      if (typeof THREE === 'undefined') return;
+      const canvas = document.getElementById('webgl-bg');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x030508);
+      scene.fog = new THREE.FogExp2(0x030508, 0.022);
+
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 6.5, 18);
+
+      let composer = null;
+      if (THREE.EffectComposer && THREE.UnrealBloomPass) {
+        composer = new THREE.EffectComposer(renderer);
+        composer.addPass(new THREE.RenderPass(scene, camera));
+        composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.4, 0.6, 0.12));
       }
-      draw();
+
+      // Custom GLSL Shader Flowing Cyber-Terrain
+      const uniforms = {
+        uTime: { value: 0 },
+        uMouse: { value: new THREE.Vector2(0, 0) },
+        uScroll: { value: 0 }
+      };
+
+      const terrainGeo = new THREE.PlaneGeometry(110, 140, 110, 140);
+      terrainGeo.rotateX(-Math.PI / 2);
+
+      const terrainMat = new THREE.ShaderMaterial({
+        uniforms,
+        wireframe: true,
+        transparent: true,
+        vertexShader: `
+          uniform float uTime;
+          uniform vec2 uMouse;
+          varying float vElev;
+          void main() {
+            vec3 p = position;
+            float wave1 = sin(p.x * 0.22 + uTime * 0.9) * cos(p.z * 0.18 + uTime * 0.7) * 2.2;
+            float wave2 = sin(p.x * 0.55 - uTime * 1.2) * 0.65;
+            float dist = length(p.xz - uMouse * 18.0);
+            float ripple = exp(-dist * 0.12) * sin(dist * 1.2 - uTime * 3.0) * 1.6;
+            p.y += wave1 + wave2 + ripple - 2.5;
+            vElev = p.y;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uScroll;
+          varying float vElev;
+          void main() {
+            float t = clamp((vElev + 4.0) / 6.5, 0.0, 1.0);
+            vec3 ice = vec3(0.49, 0.83, 0.99);
+            vec3 emerald = vec3(0.06, 0.72, 0.51);
+            vec3 amber = vec3(1.0, 0.67, 0.0);
+            vec3 base = mix(emerald, ice, t);
+            vec3 col = mix(base, amber, uScroll * 0.75 * t);
+            gl_FragColor = vec4(col, 0.22 + t * 0.68);
+          }
+        `
+      });
+      const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+      terrain.position.z = -30;
+      scene.add(terrain);
+
+      // 2,400 Additive HDR Cyber Particles
+      const pCount = 2400;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 90;
+        pPos[i * 3 + 1] = Math.random() * 22;
+        pPos[i * 3 + 2] = 15 - Math.random() * 110;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const particles = new THREE.Points(
+        pGeo,
+        new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.14, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending })
+      );
+      scene.add(particles);
+
+      // GSAP ScrollTrigger Kinetic Panels
+      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.glass-panel').forEach(panel => {
+          gsap.from(panel, {
+            y: 45, opacity: 0, duration: 0.9, ease: 'power3.out',
+            scrollTrigger: { trigger: panel, start: 'top 82%' }
+          });
+        });
+      }
+
+      let targetS = 0, curS = 0;
+      window.addEventListener('scroll', () => {
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        targetS = Math.min(1, Math.max(0, window.scrollY / maxS));
+      });
+      window.addEventListener('mousemove', e => {
+        uniforms.uMouse.value.x = (e.clientX / window.innerWidth) * 2 - 1;
+        uniforms.uMouse.value.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      });
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        uniforms.uTime.value = clock.getElapsedTime();
+        curS += (targetS - curS) * 0.05;
+        uniforms.uScroll.value = curS;
+
+        camera.position.z = 18 - curS * 62;
+        camera.position.y = 6.5 - Math.sin(curS * Math.PI) * 2.2;
+        camera.position.x = Math.sin(curS * Math.PI * 1.4) * 4.5;
+        camera.lookAt(0, 0.5, camera.position.z - 22);
+
+        particles.rotation.y += 0.0005;
+        if (composer) composer.render();
+        else renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
     })();
   </script>
 </body>
