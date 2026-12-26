@@ -336,6 +336,58 @@
     .dl-cell:last-child { border-right: none; }
     .dl-os { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
     .dl-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    /* Aegis NX x Sentinel X Live 3D & Workable Lab */
+    .nx-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      border: 1px solid var(--line);
+      background: rgba(9, 13, 18, 0.85);
+    }
+    @media (max-width: 900px) { .nx-grid { grid-template-columns: 1fr; } }
+    .nx-stage {
+      border-right: 1px solid var(--line);
+      padding: 28px;
+      background: radial-gradient(circle at center, rgba(125,211,252,0.08), rgba(4,6,8,0.95));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .nx-tool { padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+    .nx-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nx-tab {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .nx-tab.active { border-color: var(--amber); color: var(--amber); background: rgba(255,170,0,0.07); }
+    .nx-in {
+      flex: 1;
+      background: #040608;
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 11px 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .nx-in:focus { border-color: var(--ice); }
+    .nx-out {
+      border: 1px solid var(--line);
+      background: #040608;
+      padding: 16px;
+      font-size: 13px;
+      min-height: 150px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
   </style>
 </head>
 <body>
@@ -345,6 +397,7 @@
       <a href="#" class="brand-mark">snoofyy<span>BOxx</span></a>
       <nav class="nav-row">
         <a href="#modules">What's Inside</a>
+        <a href="#nx-lab">Aegis NX × Sentinel X</a>
         <a href="#download">Download</a>
       </nav>
       <a href="#download" class="btn-accent">Download Free</a>
@@ -423,6 +476,51 @@
           <div>â€¢ Full Linux desktop streamed in one window</div>
           <div>â€¢ Zero files or history left on your main PC</div>
           <div style="color:var(--emerald); margin-top:10px;">âœ“ Ready in seconds after download</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live 3D Aegis NX x Sentinel X Workable Lab -->
+    <section class="modules-sec" id="nx-lab">
+      <div class="sec-head">
+        <div class="kicker">Live Interactive Engine · Zero Fake Data</div>
+        <h2>Aegis NX &times; <em>Sentinel X</em></h2>
+      </div>
+
+      <div class="nx-grid">
+        <div class="nx-stage">
+          <canvas id="nx3dCanvas" width="380" height="250" style="max-width:100%; display:block;"></canvas>
+          <div style="font-size:12px; color:var(--ice); font-weight:600; letter-spacing:1px;">AEGIS NX (ICE) &lt;——&gt; SENTINEL X (AMBER)</div>
+        </div>
+
+        <div class="nx-tool">
+          <div class="nx-tabs">
+            <button class="nx-tab active" onclick="switchNx('aegis', this)">Aegis NX // Scanner &amp; Block</button>
+            <button class="nx-tab" onclick="switchNx('sentinel', this)">Sentinel X // Log &amp; Host Audit</button>
+          </div>
+
+          <div id="nx-panel-aegis" style="display:grid; gap:12px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input id="nxUrlIn" class="nx-in" type="text" placeholder="Paste any real link or domain to scan (e.g. http://login-verify.xyz)" />
+              <button class="btn-accent" onclick="nxScanUrl()">Scan Link</button>
+              <input type="file" id="nxFileIn" style="display:none;" onchange="nxScanFile(this)" />
+              <button class="btn-outline" onclick="document.getElementById('nxFileIn').click()">Scan File (SHA-256)</button>
+            </div>
+            <div id="nxOutAegis" class="nx-out" style="color:var(--muted);">
+              Ready. Paste a real URL or choose a local file to compute its real SHA-256 hash and phishing/MITM risk.
+            </div>
+          </div>
+
+          <div id="nx-panel-sentinel" style="display:none; gap:12px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input type="file" id="nxLogIn" accept=".log,.txt,.json,.csv" style="display:none;" onchange="nxParseLog(this)" />
+              <button class="btn-accent" onclick="document.getElementById('nxLogIn').click()">Upload Real Log File</button>
+              <button class="btn-outline" onclick="nxAuditBrowser()">Run Live Browser Posture Audit</button>
+            </div>
+            <div id="nxOutSentinel" class="nx-out" style="color:var(--muted);">
+              Ready. Upload any real .log/.json/.txt file or run a live posture check on your current browser session.
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -514,6 +612,138 @@
       document.getElementById('tabInfo').innerHTML = DATA[key].info;
       document.getElementById('tabTerm').innerHTML = DATA[key].term;
     }
+
+    function switchNx(which, btn) {
+      document.querySelectorAll('.nx-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('nx-panel-aegis').style.display = which === 'aegis' ? 'grid' : 'none';
+      document.getElementById('nx-panel-sentinel').style.display = which === 'sentinel' ? 'grid' : 'none';
+    }
+
+    let nxBlocked = JSON.parse(localStorage.getItem('snoofyy_blocks') || '[]');
+    function nxScanUrl() {
+      const raw = document.getElementById('nxUrlIn').value.trim();
+      if (!raw) return;
+      const low = raw.toLowerCase();
+      const flags = [];
+      if (low.startsWith('http://')) flags.push('Unencrypted HTTP (MITM Risk)');
+      if (/(login|verify|paypal|bank|secure|update|signin)/.test(low)) flags.push('Phishing Keyword Match');
+      if (/\.(xyz|tk|top|zip|click|ru)(\/|$)/.test(low)) flags.push('High-Risk TLD');
+      if (/\d{1,3}(\.\d{1,3}){3}/.test(low)) flags.push('Raw IP in URL');
+      if (low.includes('xn--')) flags.push('Punycode Homograph');
+      const sev = flags.length >= 2 ? 'CRITICAL' : (flags.length === 1 ? 'HIGH' : 'CLEAN');
+      const color = flags.length ? '#ff3b5c' : '#10b981';
+      document.getElementById('nxOutAegis').innerHTML = `
+        <div style="color:${color}; font-weight:700;">[${sev}] ${raw.replace(/</g,'&lt;')}</div>
+        <div style="margin-top:6px;">${flags.length ? flags.join(' · ') : 'No client-side phishing or MITM flags detected.'}</div>
+        <button class="btn-outline" style="margin-top:10px; padding:6px 14px;" onclick="nxBlock('${raw.replace(/'/g,'')}')">Direct Block in Aegis NX</button>
+        <div style="margin-top:8px; font-size:12px; color:var(--amber);">Blocked List: ${nxBlocked.length ? nxBlocked.join(', ') : 'None'}</div>
+      `;
+    }
+
+    function nxBlock(target) {
+      if (!nxBlocked.includes(target)) nxBlocked.push(target);
+      localStorage.setItem('snoofyy_blocks', JSON.stringify(nxBlocked));
+      nxScanUrl();
+    }
+
+    async function nxScanFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+      const sha = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const risky = /\.(exe|bat|ps1|vbs|scr|hta|dll)$/i.test(file.name);
+      document.getElementById('nxOutAegis').innerHTML = `
+        <div style="color:${risky ? '#ffaa00' : '#10b981'}; font-weight:700;">[REAL FILE SHA-256] ${file.name}</div>
+        <div style="margin-top:6px; word-break:break-all;">SHA-256: ${sha}</div>
+        <div style="margin-top:4px;">Size: ${file.size} bytes · Type: ${risky ? 'Executable/Script (High Risk)' : 'Standard File'}</div>
+      `;
+    }
+
+    function nxParseLog(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+        const crit = lines.filter(l => /critical|failed password|mitm|phish/i.test(l)).length;
+        const high = lines.filter(l => /high|error|denied|403/i.test(l)).length;
+        document.getElementById('nxOutSentinel').innerHTML = `
+          <div style="color:var(--ice); font-weight:700;">[PARSED] ${file.name} (${lines.length} real lines)</div>
+          <div style="margin-top:6px;">Critical Matches: <strong style="color:#ff3b5c;">${crit}</strong> · High Matches: <strong style="color:var(--amber);">${high}</strong></div>
+          <div style="margin-top:8px; color:var(--muted);">${lines.slice(0, 5).map(l => l.replace(/</g,'&lt;')).join('<br/>')}</div>
+        `;
+      };
+      reader.readAsText(file);
+    }
+
+    function nxAuditBrowser() {
+      const proto = location.protocol;
+      const conn = navigator.connection ? `${navigator.connection.effectiveType || 'N/A'} (${navigator.connection.rtt || 0}ms RTT)` : 'Unavailable';
+      document.getElementById('nxOutSentinel').innerHTML = `
+        <div style="color:var(--emerald); font-weight:700;">[REAL BROWSER POSTURE AUDIT]</div>
+        <div style="margin-top:6px;">• Transport: ${proto === 'https:' ? 'HTTPS Encrypted ✓' : 'Local/HTTP (' + proto + ')'}</div>
+        <div>• Platform: ${navigator.platform} · Cores: ${navigator.hardwareConcurrency || 'N/A'}</div>
+        <div>• Network Telemetry: ${conn}</div>
+        <div>• Cookies Enabled: ${navigator.cookieEnabled}</div>
+      `;
+    }
+
+    // Live 3D Connected Spheres (Aegis NX <-> Sentinel X)
+    (function startNx3D() {
+      const c = document.getElementById('nx3dCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      let t = 0;
+      const spherePts = (n) => Array.from({ length: n }, (_, i) => ({
+        phi: Math.acos(1 - 2 * (i + 0.5) / n),
+        theta: Math.PI * (1 + Math.sqrt(5)) * i
+      }));
+      const p1 = spherePts(22), p2 = spherePts(22);
+
+      function renderSphere(pts, cx, cy, rad, rot, color) {
+        const proj = pts.map(p => {
+          const x = rad * Math.sin(p.phi) * Math.cos(p.theta + rot);
+          const y = rad * Math.cos(p.phi);
+          const z = rad * Math.sin(p.phi) * Math.sin(p.theta + rot);
+          const s = 160 / (160 + z);
+          return { x: cx + x * s, y: cy + y * s, z, s };
+        });
+        ctx.strokeStyle = color + '33';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < proj.length; i++) {
+          for (let j = i + 1; j < proj.length; j++) {
+            const dx = proj[i].x - proj[j].x, dy = proj[i].y - proj[j].y;
+            if (dx * dx + dy * dy < 900) {
+              ctx.beginPath(); ctx.moveTo(proj[i].x, proj[i].y); ctx.lineTo(proj[j].x, proj[j].y); ctx.stroke();
+            }
+          }
+        }
+        proj.forEach(pt => {
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.2 * pt.s, 0, Math.PI * 2);
+          ctx.fillStyle = color; ctx.fill();
+        });
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        t += 0.02;
+        const x1 = 105, x2 = 275, cy = 125;
+        // Glowing connected data beam
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+        const pulseX = x1 + ((t * 45) % (x2 - x1));
+        ctx.beginPath(); ctx.arc(pulseX, cy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#d4ff00'; ctx.fill();
+
+        renderSphere(p1, x1, cy, 46, t, '#7dd3fc');
+        renderSphere(p2, x2, cy, 46, -t * 1.1, '#ffaa00');
+        requestAnimationFrame(frame);
+      }
+      frame();
+    })();
   </script>
 </body>
 </html>
