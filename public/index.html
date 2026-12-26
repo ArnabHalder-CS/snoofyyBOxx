@@ -7,13 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,700&family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <style>
@@ -227,35 +220,36 @@
       justify-content: space-between;
       gap: 18px;
     }
-    .dl-os { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; }
-    #hub-labels {
+    .hud-float {
       position: fixed;
-      inset: 0;
+      bottom: 24px;
+      z-index: 3;
       pointer-events: none;
-      z-index: 2;
-      overflow: hidden;
+      border: 1px solid rgba(255, 59, 92, 0.35);
+      background: rgba(5, 8, 13, 0.78);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px;
+      font-size: 11px;
+      width: 240px;
     }
-    .hub-tag {
-      position: absolute;
-      transform: translate(-50%, -100%);
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      padding: 3px 8px;
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      background: rgba(3, 5, 8, 0.78);
-      color: #7dd3fc;
-      white-space: nowrap;
-    }
-    .hub-tag.breach { border-color: rgba(255, 59, 92, 0.55); color: #ff3b5c; }
-    .hub-tag.core { border-color: rgba(212, 255, 0, 0.65); color: #d4ff00; }
+    .hud-float.left { left: 28px; }
+    .hud-float.right { right: 28px; border-color: rgba(255, 170, 0, 0.4); }
+    @media (max-width: 980px) { .hud-float { display: none; } }
   </style>
 </head>
 <body>
   <canvas id="webgl-bg"></canvas>
-  <div id="hub-labels"></div>
   <div class="wolf-aura"></div>
+  <div class="hud-float left">
+    <div style="color:#ff3b5c; font-weight:700; letter-spacing:1px;">&#9888; ALERT: SYSTEM BREACH</div>
+    <div style="color:#94a3b8; margin-top:4px;">DATA LEAK GUARD &middot; ACCESS DENIED</div>
+    <div style="margin-top:8px; height:4px; background:rgba(255,59,92,0.2);"><div style="width:78%; height:100%; background:#ff3b5c;"></div></div>
+  </div>
+  <div class="hud-float right">
+    <div style="color:#ffaa00; font-weight:700; letter-spacing:1px;">&#9888; AEGIS NX // BREACH BLOCKED</div>
+    <div style="color:#94a3b8; margin-top:4px;">MITM &amp; PHISHING SHIELD ACTIVE</div>
+    <div style="margin-top:8px; height:4px; background:rgba(16,185,129,0.2);"><div style="width:94%; height:100%; background:#10b981;"></div></div>
+  </div>
 
   <header class="topbar">
     <a href="#ch0" class="brand">
