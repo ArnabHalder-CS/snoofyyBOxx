@@ -438,6 +438,48 @@
         packets.push({ mesh: pkt, curve, t: idx * 0.11, speed: 0.006 + (idx % 3) * 0.002 });
       });
 
+      // Ch2 & Ch3: Global Attack World + Flanking Hacking Terminal Screens (z = -58)
+      const worldGroup = new THREE.Group();
+      const globe = new THREE.Mesh(
+        new THREE.SphereGeometry(3.6, 28, 20),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc, wireframe: true, transparent: true, opacity: 0.35 })
+      );
+      worldGroup.add(globe);
+
+      const worldRoutes = [
+        [35, -95, 51, 0, 0xff3b5c], [55, 37, 28, 77, 0xffaa00],
+        [35, 139, -33, 151, 0x7dd3fc], [-23, -46, 48, 2, 0xd4ff00],
+        [1, 103, 37, -122, 0xff3b5c], [25, 55, 52, 13, 0x10b981]
+      ];
+      const worldPkts = [];
+      const ll2v = (lat, lon, r) => {
+        const p = (90 - lat) * (Math.PI / 180), t = (lon + 180) * (Math.PI / 180);
+        return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
+      };
+      worldRoutes.forEach(([la1, lo1, la2, lo2, col], idx) => {
+        const v1 = ll2v(la1, lo1, 3.65), v2 = ll2v(la2, lo2, 3.65);
+        const mid = v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(5.3);
+        const c = new THREE.QuadraticBezierCurve3(v1, mid, v2);
+        worldGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(32)), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.85 })));
+        const pkt = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xd4ff00 }));
+        worldGroup.add(pkt);
+        worldPkts.push({ mesh: pkt, curve: c, t: idx * 0.16, speed: 0.008 });
+      });
+
+      // Flanking Glowing Hacking Terminal Screens around the World
+      [-6.5, 6.5].forEach((tx, idx) => {
+        const termFrame = new THREE.Mesh(
+          new THREE.BoxGeometry(3.2, 2.2, 0.14),
+          new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xff3b5c : 0x10b981, wireframe: true })
+        );
+        termFrame.position.set(tx, -0.5, 1.5);
+        termFrame.rotation.y = idx === 0 ? 0.45 : -0.45;
+        worldGroup.add(termFrame);
+      });
+
+      worldGroup.position.set(0, -0.2, -58);
+      scene.add(worldGroup);
+
       // Subtle Cyber Particles
       const pCount = 900;
       const pPos = new Float32Array(pCount * 3);
@@ -493,6 +535,11 @@
           const sc = 1 + (Math.sin(r.phase) * 0.5 + 0.5) * 1.1;
           r.mesh.scale.set(sc, sc, 1);
           r.mesh.material.opacity = 0.85 - (sc - 1) * 0.65;
+        });
+        worldGroup.rotation.y += 0.004;
+        worldPkts.forEach(p => {
+          p.t = (p.t + p.speed) % 1;
+          p.mesh.position.copy(p.curve.getPointAt(p.t));
         });
 
         // Update 2D HUD Country/Server Labels
