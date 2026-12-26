@@ -8,6 +8,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,700&family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
   <style>
     :root {
       --bg: #040608;
@@ -447,157 +453,156 @@
       `;
     }
 
-    // Lit Three.js 3D Cinematic Scroll-Flythrough (Reel Style)
+    // Ultra-Graphic Three.js + UnrealBloomPass HDR Scroll-Flythrough
     (function initCinema3D() {
       if (typeof THREE === 'undefined') return;
       const canvas = document.getElementById('webgl-bg');
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
 
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x040608, 0.028);
+      scene.background = new THREE.Color(0x030508);
+      scene.fog = new THREE.FogExp2(0x030508, 0.024);
 
-      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
-      camera.position.set(0, 1.2, 14);
+      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 180);
 
-      const ambient = new THREE.AmbientLight(0xffffff, 0.35);
-      const pIce = new THREE.PointLight(0x7dd3fc, 3.2, 45); pIce.position.set(0, 4, 8);
-      const pAmber = new THREE.PointLight(0xffaa00, 3.0, 45); pAmber.position.set(6, 2, -32);
-      scene.add(ambient, pIce, pAmber);
+      // Post-processing HDR Bloom
+      let composer = null;
+      if (THREE.EffectComposer && THREE.UnrealBloomPass) {
+        composer = new THREE.EffectComposer(renderer);
+        composer.addPass(new THREE.RenderPass(scene, camera));
+        const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.35, 0.55, 0.15);
+        composer.addPass(bloom);
+      }
 
-      const grid = new THREE.GridHelper(160, 70, 0x7dd3fc, 0x10b981);
-      grid.position.y = -5;
-      grid.material.opacity = 0.22;
+      const ambient = new THREE.AmbientLight(0x1e293b, 0.8);
+      const p1 = new THREE.PointLight(0x7dd3fc, 5, 50); p1.position.set(0, 6, 6);
+      const p2 = new THREE.PointLight(0x10b981, 4, 50); p2.position.set(-8, 3, -22);
+      const p3 = new THREE.PointLight(0xffaa00, 5, 50); p3.position.set(8, 3, -48);
+      scene.add(ambient, p1, p2, p3);
+
+      // Dense Reflective-Feel Cyber Grid
+      const grid = new THREE.GridHelper(200, 90, 0x7dd3fc, 0x0f293a);
+      grid.position.y = -4.5;
+      grid.material.opacity = 0.32;
       grid.material.transparent = true;
       scene.add(grid);
 
-      // Ch0: 3D Cyber-Shield Hex Core + Orbiting Security Ring
-      const hexShield = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.3, 2.3, 0.7, 6),
-        new THREE.MeshStandardMaterial({ color: 0x07131f, emissive: 0x7dd3fc, emissiveIntensity: 0.65, wireframe: true })
-      );
-      hexShield.rotation.x = Math.PI / 2;
-      hexShield.position.set(0, 1.8, 2);
-      const lockRing = new THREE.Mesh(
-        new THREE.TorusGeometry(3.2, 0.08, 12, 6),
-        new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.9 })
-      );
-      lockRing.position.set(0, 1.8, 2);
-      scene.add(hexShield, lockRing);
-
-      // Ch1: 3D Server Racks, Cyber Cafe Computer Stations & Glowing Network Wires
-      const colors = [0x7dd3fc, 0x10b981, 0xffaa00, 0xd4ff00];
-      for (let i = 0; i < 24; i++) {
-        const side = i % 2 === 0 ? -1 : 1;
-        const zPos = -7 - i * 2.4;
-        const ledColor = colors[i % colors.length];
-
-        if (i % 2 === 0) {
-          // 3D Server Rack
-          const rackGroup = new THREE.Group();
-          const body = new THREE.Mesh(
-            new THREE.BoxGeometry(2.2, 5.5, 1.6),
-            new THREE.MeshStandardMaterial({ color: 0x070a10, roughness: 0.35, metalness: 0.85 })
-          );
-          rackGroup.add(body);
-          for (let b = -2; b <= 2; b++) {
-            const strip = new THREE.Mesh(
-              new THREE.BoxGeometry(1.6, 0.12, 0.08),
-              new THREE.MeshBasicMaterial({ color: ledColor })
-            );
-            strip.position.set(0, b * 0.9, 0.82);
-            rackGroup.add(strip);
-          }
-          rackGroup.position.set(side * 6.2, -2.2, zPos);
-          rackGroup.rotation.y = side * -0.28;
-          scene.add(rackGroup);
-        } else {
-          // 3D Cyber Cafe Computer Workstation (Monitor + Stand + Keyboard Deck)
-          const pcGroup = new THREE.Group();
-          const screenFrame = new THREE.Mesh(
-            new THREE.BoxGeometry(2.8, 1.8, 0.15),
-            new THREE.MeshStandardMaterial({ color: 0x0a0f18, roughness: 0.3, metalness: 0.8 })
-          );
-          const glowingScreen = new THREE.Mesh(
-            new THREE.PlaneGeometry(2.5, 1.5),
-            new THREE.MeshBasicMaterial({ color: ledColor, transparent: true, opacity: 0.55 })
-          );
-          glowingScreen.position.z = 0.09;
-          const stand = new THREE.Mesh(
-            new THREE.BoxGeometry(0.3, 1.1, 0.3),
-            new THREE.MeshStandardMaterial({ color: 0x111827 })
-          );
-          stand.position.y = -1.3;
-          const deck = new THREE.Mesh(
-            new THREE.BoxGeometry(2.4, 0.12, 1.0),
-            new THREE.MeshStandardMaterial({ color: 0x0d131d, emissive: ledColor, emissiveIntensity: 0.2 })
-          );
-          deck.position.set(0, -1.85, 0.6);
-          pcGroup.add(screenFrame, glowingScreen, stand, deck);
-          pcGroup.position.set(side * 5.6, -2.6, zPos);
-          pcGroup.rotation.y = side * -0.35;
-          scene.add(pcGroup);
-        }
-
-        // Glowing Network Fiber Wire connecting stations to center backbone
-        const wirePts = [
-          new THREE.Vector3(side * 5.4, -4.9, zPos),
-          new THREE.Vector3(side * 1.4, -4.9, zPos - 1.2),
-          new THREE.Vector3(0, -4.9, zPos - 2.4)
-        ];
-        const wireGeo = new THREE.BufferGeometry().setFromPoints(wirePts);
-        const wireMat = new THREE.LineBasicMaterial({ color: ledColor, transparent: true, opacity: 0.6 });
-        scene.add(new THREE.Line(wireGeo, wireMat));
+      // 1,800 Drifting Cyber Particles
+      const pCount = 1800;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 65;
+        pPos[i * 3 + 1] = Math.random() * 24 - 4;
+        pPos[i * 3 + 2] = 15 - Math.random() * 95;
       }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.12, transparent: true, opacity: 0.75 }));
+      scene.add(particles);
 
-      // Ch2: Aegis NX Hex Firewall Gate <-> Sentinel X Radar Cone + Flying Packet Cube
-      const firewallGate = new THREE.Mesh(
-        new THREE.TorusGeometry(2.4, 0.12, 8, 6),
-        new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x7dd3fc, emissiveIntensity: 0.85 })
+      // Ch0: Multi-Layered Glowing Cyber-Vault Core
+      const coreGroup = new THREE.Group();
+      const innerOrb = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.4, 2),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc, wireframe: true })
       );
-      firewallGate.position.set(2.2, 1.3, -46);
-      const sentinelRadar = new THREE.Mesh(
-        new THREE.ConeGeometry(2.1, 3.2, 6, 1, true),
-        new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0xffaa00, emissiveIntensity: 0.65, wireframe: true })
+      const midShell = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.3, 2.3, 0.5, 6),
+        new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true })
       );
-      sentinelRadar.rotation.z = Math.PI / 2;
-      sentinelRadar.position.set(7.8, 1.3, -46);
-      const packetCube = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 0.45, 0.45),
+      midShell.rotation.x = Math.PI / 2;
+      const outerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(3.3, 0.06, 16, 60),
         new THREE.MeshBasicMaterial({ color: 0xd4ff00 })
       );
-      packetCube.position.set(5, 1.3, -46);
-      scene.add(firewallGate, sentinelRadar, packetCube);
+      coreGroup.add(innerOrb, midShell, outerRing);
+      coreGroup.position.set(0, 1.4, 2);
+      scene.add(coreGroup);
+
+      // Ch1: Architectural Server Monoliths + Glowing Fiber Backbone
+      const palette = [0x7dd3fc, 0x10b981, 0xffaa00, 0xd4ff00];
+      for (let i = 0; i < 28; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const z = -6 - i * 2.2;
+        const col = palette[i % palette.length];
+        const h = 4 + (i % 4) * 1.8;
+
+        const mono = new THREE.Group();
+        const shell = new THREE.Mesh(
+          new THREE.BoxGeometry(2.4, h, 2.0),
+          new THREE.MeshStandardMaterial({ color: 0x05080f, roughness: 0.25, metalness: 0.9 })
+        );
+        const edge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(2.44, h + 0.04, 2.04)),
+          new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.55 })
+        );
+        const beacon = new THREE.Mesh(
+          new THREE.BoxGeometry(1.8, 0.14, 0.1),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        beacon.position.set(0, h * 0.28, 1.04);
+        mono.add(shell, edge, beacon);
+        mono.position.set(side * (6.2 + (i % 3) * 2.2), -4.5 + h / 2, z);
+        mono.rotation.y = side * -0.22;
+        scene.add(mono);
+
+        // Glowing ground fiber trace
+        const pts = [new THREE.Vector3(side * 5.8, -4.45, z), new THREE.Vector3(0, -4.45, z - 1.5)];
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.65 })));
+      }
+
+      // Ch2: Twin Glowing Aegis NX <-> Sentinel X Portal Rings
+      const gateA = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.09, 12, 6), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+      gateA.position.set(2.5, 1.2, -46);
+      const gateB = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.09, 12, 6), new THREE.MeshBasicMaterial({ color: 0xffaa00 }));
+      gateB.position.set(7.8, 1.2, -46);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 5.3, 8), new THREE.MeshBasicMaterial({ color: 0xd4ff00 }));
+      beam.rotation.z = Math.PI / 2;
+      beam.position.set(5.15, 1.2, -46);
+      scene.add(gateA, gateB, beam);
+
+      // Smooth Spline Camera Path
+      const camCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 1.4, 13.5),
+        new THREE.Vector3(-1.4, 2.2, -10),
+        new THREE.Vector3(1.8, 1.6, -30),
+        new THREE.Vector3(4.6, 1.4, -36),
+        new THREE.Vector3(0, 3.2, -56)
+      ]);
 
       let targetS = 0, curS = 0;
       window.addEventListener('scroll', () => {
         const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        targetS = window.scrollY / maxS;
+        targetS = Math.min(1, Math.max(0, window.scrollY / maxS));
       });
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        if (composer) composer.setSize(window.innerWidth, window.innerHeight);
       });
 
       function animate() {
-        curS += (targetS - curS) * 0.06;
-        camera.position.z = 14 - curS * 70;
-        camera.position.x = Math.sin(curS * Math.PI * 1.5) * 1.6;
-        camera.position.y = 1.2 + Math.sin(curS * Math.PI) * 1.2;
-        camera.rotation.y = -curS * 0.1;
+        curS += (targetS - curS) * 0.055;
+        const pos = camCurve.getPointAt(curS);
+        const look = camCurve.getPointAt(Math.min(1, curS + 0.08));
+        camera.position.copy(pos);
+        camera.lookAt(look.x, look.y - 0.3, look.z - 6);
 
-        hexShield.rotation.z += 0.008;
-        lockRing.rotation.z -= 0.006;
-        lockRing.rotation.y += 0.005;
-        firewallGate.rotation.z += 0.01;
-        sentinelRadar.rotation.x += 0.015;
-        packetCube.position.x = 2.4 + ((Date.now() * 0.003) % 5.2);
-        packetCube.rotation.x += 0.05;
-        packetCube.rotation.y += 0.05;
+        coreGroup.rotation.y += 0.006;
+        innerOrb.rotation.x += 0.01;
+        outerRing.rotation.x += 0.008;
+        outerRing.rotation.y -= 0.005;
+        gateA.rotation.z += 0.012;
+        gateB.rotation.z -= 0.012;
+        particles.rotation.y += 0.0006;
 
-        renderer.render(scene, camera);
+        if (composer) composer.render();
+        else renderer.render(scene, camera);
         requestAnimationFrame(animate);
       }
       animate();
