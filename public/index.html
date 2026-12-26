@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,700&family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
   <style>
     :root {
       --bg: #040608;
@@ -44,7 +45,15 @@
       pointer-events: none;
       z-index: 0;
     }
-    .frame { position: relative; z-index: 1; }
+    #webgl-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .frame { position: relative; z-index: 1; background: rgba(4, 6, 8, 0.25); }
 
     .frame {
       max-width: 1360px;
@@ -391,6 +400,7 @@
   </style>
 </head>
 <body>
+  <canvas id="webgl-bg"></canvas>
   <div class="frame">
     <!-- Top Bar -->
     <header class="topbar">
@@ -726,11 +736,10 @@
         });
       }
 
-      function frame() {
+      const frame = () => {
         ctx.clearRect(0, 0, c.width, c.height);
         t += 0.02;
         const x1 = 105, x2 = 275, cy = 125;
-        // Glowing connected data beam
         ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
         ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
@@ -741,8 +750,87 @@
         renderSphere(p1, x1, cy, 46, t, '#7dd3fc');
         renderSphere(p2, x2, cy, 46, -t * 1.1, '#ffaa00');
         requestAnimationFrame(frame);
-      }
+      };
       frame();
+    })();
+
+    // Full-Screen Three.js 3D Scroll-Flythrough World
+    (function initThreeWorld() {
+      if (typeof THREE === 'undefined') return;
+      const canvas = document.getElementById('webgl-bg');
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x040608, 0.038);
+
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
+      camera.position.set(0, 1.5, 14);
+
+      // Floor cyber grid
+      const grid = new THREE.GridHelper(120, 60, 0x7dd3fc, 0x10b981);
+      grid.position.y = -4;
+      grid.material.opacity = 0.18;
+      grid.material.transparent = true;
+      scene.add(grid);
+
+      // Glowing 3D Hero Core
+      const coreGeo = new THREE.IcosahedronGeometry(2.6, 1);
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, wireframe: true, transparent: true, opacity: 0.45 });
+      const core = new THREE.Mesh(coreGeo, coreMat);
+      core.position.set(4.5, 0.5, 2);
+      scene.add(core);
+
+      // 3D Cyber-City Cubes along the scroll tunnel
+      const cubes = [];
+      const colors = [0x7dd3fc, 0x10b981, 0xffaa00, 0xd4ff00];
+      for (let i = 0; i < 36; i++) {
+        const h = 1.5 + Math.random() * 5;
+        const geo = new THREE.BoxGeometry(1.4, h, 1.4);
+        const mat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], wireframe: true, transparent: true, opacity: 0.28 });
+        const m = new THREE.Mesh(geo, mat);
+        const side = i % 2 === 0 ? -1 : 1;
+        m.position.set(side * (4 + Math.random() * 9), -4 + h / 2, -i * 2.2);
+        scene.add(m);
+        cubes.push(m);
+      }
+
+      // Twin Connected 3D Spheres deeper in tunnel (Aegis NX <-> Sentinel X)
+      const sA = new THREE.Mesh(new THREE.SphereGeometry(2.1, 18, 14), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, wireframe: true, transparent: true, opacity: 0.55 }));
+      sA.position.set(-4, 1, -36);
+      const sB = new THREE.Mesh(new THREE.SphereGeometry(2.1, 18, 14), new THREE.MeshBasicMaterial({ color: 0xffaa00, wireframe: true, transparent: true, opacity: 0.55 }));
+      sB.position.set(4, 1, -36);
+      scene.add(sA, sB);
+
+      let targetScroll = 0;
+      let currentScroll = 0;
+      window.addEventListener('scroll', () => {
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        targetScroll = window.scrollY / maxS;
+      });
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate() {
+        currentScroll += (targetScroll - currentScroll) * 0.06;
+        camera.position.z = 14 - currentScroll * 62;
+        camera.position.y = 1.5 + Math.sin(currentScroll * Math.PI) * 1.4;
+        camera.rotation.y = (currentScroll - 0.5) * 0.14;
+
+        core.rotation.x += 0.005;
+        core.rotation.y += 0.008;
+        sA.rotation.y += 0.01;
+        sB.rotation.y -= 0.012;
+        cubes.forEach((c, idx) => { c.rotation.y += 0.002 * ((idx % 3) + 1); });
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
     })();
   </script>
 </body>
