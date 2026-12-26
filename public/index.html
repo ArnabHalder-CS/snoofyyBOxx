@@ -487,46 +487,62 @@
       grid.material.transparent = true;
       scene.add(grid);
 
-      // Ch0: Glowing Central 3D Core + Particle Halo
-      const heroCore = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(2.6, 2),
-        new THREE.MeshStandardMaterial({ color: 0x0b1622, emissive: 0x7dd3fc, emissiveIntensity: 0.75, wireframe: true })
+      // Ch0: 3D Cyber-Shield Hex Core + Orbiting Security Ring
+      const hexShield = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.3, 2.3, 0.7, 6),
+        new THREE.MeshStandardMaterial({ color: 0x07131f, emissive: 0x7dd3fc, emissiveIntensity: 0.65, wireframe: true })
       );
-      heroCore.position.set(0, 1.6, 2);
-      scene.add(heroCore);
+      hexShield.rotation.x = Math.PI / 2;
+      hexShield.position.set(0, 1.8, 2);
+      const lockRing = new THREE.Mesh(
+        new THREE.TorusGeometry(3.2, 0.08, 12, 6),
+        new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.9 })
+      );
+      lockRing.position.set(0, 1.8, 2);
+      scene.add(hexShield, lockRing);
 
-      // Ch1: Solid Lit Cyber-City Architecture
-      const towers = [];
+      // Ch1: 3D Server Racks / Cyber Cafe Booths with Glowing LED Strips
       const colors = [0x7dd3fc, 0x10b981, 0xffaa00, 0xd4ff00];
-      for (let i = 0; i < 42; i++) {
-        const h = 2 + Math.random() * 8;
-        const geo = new THREE.BoxGeometry(1.8, h, 1.8);
-        const mat = new THREE.MeshStandardMaterial({
-          color: 0x090d14,
-          emissive: colors[i % colors.length],
-          emissiveIntensity: 0.25,
-          roughness: 0.3,
-          metalness: 0.8
-        });
-        const m = new THREE.Mesh(geo, mat);
+      for (let i = 0; i < 28; i++) {
+        const rackGroup = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 5.5, 1.6),
+          new THREE.MeshStandardMaterial({ color: 0x070a10, roughness: 0.35, metalness: 0.85 })
+        );
+        rackGroup.add(body);
+        const ledColor = colors[i % colors.length];
+        for (let b = -2; b <= 2; b++) {
+          const strip = new THREE.Mesh(
+            new THREE.BoxGeometry(1.6, 0.12, 0.08),
+            new THREE.MeshBasicMaterial({ color: ledColor })
+          );
+          strip.position.set(0, b * 0.9, 0.82);
+          rackGroup.add(strip);
+        }
         const side = i % 2 === 0 ? -1 : 1;
-        m.position.set(side * (4.5 + Math.random() * 10), -5 + h / 2, -6 - i * 1.6);
-        scene.add(m);
-        towers.push(m);
+        rackGroup.position.set(side * (5.2 + (i % 3) * 2.4), -2.2, -7 - i * 2.1);
+        rackGroup.rotation.y = side * -0.25;
+        scene.add(rackGroup);
       }
 
-      // Ch2: Twin Connected 3D Spheres (Aegis NX <-> Sentinel X)
-      const sA = new THREE.Mesh(
-        new THREE.SphereGeometry(2.2, 24, 18),
-        new THREE.MeshStandardMaterial({ color: 0x09131d, emissive: 0x7dd3fc, emissiveIntensity: 0.7, wireframe: true })
+      // Ch2: Aegis NX Hex Firewall Gate <-> Sentinel X Radar Cone + Flying Packet Cube
+      const firewallGate = new THREE.Mesh(
+        new THREE.TorusGeometry(2.4, 0.12, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x7dd3fc, emissiveIntensity: 0.85 })
       );
-      sA.position.set(2.2, 1.2, -46);
-      const sB = new THREE.Mesh(
-        new THREE.SphereGeometry(2.2, 24, 18),
-        new THREE.MeshStandardMaterial({ color: 0x1a1205, emissive: 0xffaa00, emissiveIntensity: 0.7, wireframe: true })
+      firewallGate.position.set(2.2, 1.3, -46);
+      const sentinelRadar = new THREE.Mesh(
+        new THREE.ConeGeometry(2.1, 3.2, 6, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0xffaa00, emissiveIntensity: 0.65, wireframe: true })
       );
-      sB.position.set(7.8, 1.2, -46);
-      scene.add(sA, sB);
+      sentinelRadar.rotation.z = Math.PI / 2;
+      sentinelRadar.position.set(7.8, 1.3, -46);
+      const packetCube = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.45, 0.45),
+        new THREE.MeshBasicMaterial({ color: 0xd4ff00 })
+      );
+      packetCube.position.set(5, 1.3, -46);
+      scene.add(firewallGate, sentinelRadar, packetCube);
 
       let targetS = 0, curS = 0;
       window.addEventListener('scroll', () => {
@@ -542,14 +558,19 @@
       function animate() {
         curS += (targetS - curS) * 0.06;
         camera.position.z = 14 - curS * 70;
-        camera.position.x = Math.sin(curS * Math.PI * 1.5) * 1.8;
-        camera.position.y = 1.2 + Math.sin(curS * Math.PI) * 1.5;
-        camera.rotation.y = -curS * 0.12;
+        camera.position.x = Math.sin(curS * Math.PI * 1.5) * 1.6;
+        camera.position.y = 1.2 + Math.sin(curS * Math.PI) * 1.2;
+        camera.rotation.y = -curS * 0.1;
 
-        heroCore.rotation.x += 0.004;
-        heroCore.rotation.y += 0.007;
-        sA.rotation.y += 0.009;
-        sB.rotation.y -= 0.011;
+        hexShield.rotation.z += 0.008;
+        lockRing.rotation.z -= 0.006;
+        lockRing.rotation.y += 0.005;
+        firewallGate.rotation.z += 0.01;
+        sentinelRadar.rotation.x += 0.015;
+        packetCube.position.x = 2.4 + ((Date.now() * 0.003) % 5.2);
+        packetCube.rotation.x += 0.05;
+        packetCube.rotation.y += 0.05;
+
         renderer.render(scene, camera);
         requestAnimationFrame(animate);
       }
