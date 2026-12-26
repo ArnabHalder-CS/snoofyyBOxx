@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security &amp; Engineering Blog // snoofyyBOxx</title>
+  <meta name="description" content="Technical articles, architecture notes, and security engineering deep-dives from snoofyyBOxx, Aegis NX, Sentinel X, and Mirage Trap." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,700&family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#040608; --surface:#090d12; --line:rgba(148,163,184,0.16); --text:#f8fafc; --muted:#94a3b8; --ice:#7dd3fc; --emerald:#10b981; --amber:#ffaa00; --acid:#d4ff00; }
+    * { box-sizing:border-box; margin:0; padding:0; border-radius:0 !important; }
+    body { background:#05080d; color:var(--text); font-family:'Space Grotesk',system-ui,sans-serif; font-size:15px; line-height:1.7; }
+    .frame { max-width:1360px; margin:0 auto; border-left:1px solid var(--line); border-right:1px solid var(--line); }
+    .topbar { display:flex; justify-content:space-between; align-items:center; padding:18px 40px; border-bottom:1px solid var(--line); background:rgba(4,6,8,0.95); position:sticky; top:0; z-index:20; }
+    .brand-mark { font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:20px; text-decoration:none; color:var(--text); }
+    .brand-mark span { font-family:'Archivo Black',sans-serif; background:linear-gradient(90deg,var(--ice),var(--emerald),var(--amber)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .nav-row { display:flex; gap:28px; font-size:14px; color:var(--muted); }
+    .nav-row a { color:inherit; text-decoration:none; }
+    .nav-row a:hover { color:var(--ice); }
+    .btn-accent { background:var(--acid); color:#040608; font-weight:700; font-size:13px; padding:11px 22px; text-decoration:none; }
+    .hero-band { padding:64px 48px; border-bottom:1px solid var(--line); background:var(--surface); }
+    .kicker { font-family:'Syne',sans-serif; font-style:italic; font-size:13px; font-weight:800; color:var(--ice); letter-spacing:1.5px; text-transform:uppercase; }
+    h1 { font-family:'Michroma',sans-serif; font-size:clamp(28px,3.6vw,44px); margin-top:10px; font-weight:400; }
+    h1 em { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.35em; color:var(--ice); font-weight:700; }
+    .article-block { padding:54px 48px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:0.8fr 1.2fr; gap:40px; }
+    @media (max-width:860px) { .article-block { grid-template-columns:1fr; padding:36px 22px; } .hero-band { padding:40px 22px; } .nav-row { display:none; } }
+    .art-meta { font-family:'Chakra Petch',sans-serif; font-size:12px; color:var(--amber); letter-spacing:1.2px; text-transform:uppercase; }
+    .art-title { font-family:'Cinzel',serif; font-size:26px; font-weight:700; margin-top:10px; line-height:1.3; }
+    .art-body p { color:var(--muted); margin-bottom:16px; }
+    .art-body ul { margin-left:18px; color:var(--muted); margin-bottom:16px; }
+    .art-body li { margin-bottom:6px; }
+    .site-footer { padding:44px 48px 32px; background:#030406; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--muted); }
+    .site-footer a { color:var(--ice); text-decoration:none; margin-left:16px; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header class="topbar">
+      <a href="index.html" class="brand-mark">snoofyy<span>BOxx</span></a>
+      <nav class="nav-row">
+        <a href="index.html#modules">What's Inside</a>
+        <a href="index.html#architecture">Architecture</a>
+        <a href="blog.html" style="color:var(--ice);">Blog</a>
+        <a href="index.html#ecosystem">Ecosystem</a>
+        <a href="index.html#download">Download</a>
+      </nav>
+      <a href="index.html#download" class="btn-accent">Download Free</a>
+    </header>
+
+    <section class="hero-band">
+      <div class="kicker">Engineering &amp; Research Notes</div>
+      <h1>snoofyyBOxx <em>Security Blog</em></h1>
+      <p style="color:var(--muted); max-width:680px; margin-top:12px;">Deep-dives into lightweight SIEM engineering, ephemeral Linux browsing, MITM &amp; phishing triage, and cyber deception inside our connected product suite.</p>
+    </section>
+
+    <article class="article-block" id="sentinel-x">
+      <div>
+        <div class="art-meta">01 // SIEM Architecture</div>
+        <h2 class="art-title">Why We Replaced 6 GB SIEM Bloat with Sentinel X (&lt; 50 MB)</h2>
+      </div>
+      <div class="art-body">
+        <p>Conventional SIEM stacks require multiple Java or JVM containers, heavy indexing daemons, and 8–16 GB of RAM just to inspect local security telemetry. For solo analysts, students, and rapid incident triage, that overhead slows everything down.</p>
+        <ul>
+          <li><strong>Zero-bloat parsing:</strong> Sentinel X ingests `.log`, `.json`, `.csv`, and `.txt` files directly in memory under 50 MB.</li>
+          <li><strong>Instant triage:</strong> Filter Critical, High, and Medium events, inspect packet X-rays, and run YARA rules locally without cloud upload.</li>
+          <li><strong>Connected learning:</strong> Practice SOC triage on live synthetic incidents inside <a href="https://be-a-mastermind.onrender.com/" target="_blank" rel="noopener" style="color:var(--emerald);">Be a Mastermind</a> and <a href="https://rockbank-academy.onrender.com/" target="_blank" rel="noopener" style="color:var(--emerald);">ROCK Bank Academy</a>.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="article-block" id="zero-trace" style="background:var(--surface);">
+      <div>
+        <div class="art-meta">02 // Privacy Engineering</div>
+        <h2 class="art-title">Zero-Trace Browsing: Inside snoofyyBOxx's Ephemeral Linux Desktop</h2>
+      </div>
+      <div class="art-body">
+        <p>Opening unverified URLs, suspicious attachments, or OSINT targets in your daily Windows or macOS browser exposes cookies, saved sessions, and host files. snoofyyBOxx solves this by bundling 4 real GUI browsers (Tor, Brave, Firefox, Chrome) inside an isolated Linux workspace.</p>
+        <ul>
+          <li><strong>Session Purge on Exit:</strong> Closing the workspace wipes temporary profiles, cache, and download artifacts automatically.</li>
+          <li><strong>Built-in Routing:</strong> Toggle Proton VPN, Cloudflare WARP, ProxyChains, or Tor routing directly from the desktop interface.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="article-block" id="aegis-mirage">
+      <div>
+        <div class="art-meta">03 // Active Defense &amp; Deception</div>
+        <h2 class="art-title">Stopping MITM &amp; Lookalike Phishing with Aegis NX &amp; Mirage Trap</h2>
+      </div>
+      <div class="art-body">
+        <p>Modern threat actors combine lookalike TLDs, downgrade MITM probes, and automated credential stuffing. Aegis NX pairs deterministic URL/file SHA-256 verification with 1-click Direct Admin IP/Domain blocking.</p>
+        <ul>
+          <li><strong>Mirage AI Decoy Trap:</strong> Rather than merely dropping probes, Mirage diverts unauthorized scanners into isolated fake SSH and admin decoys to log TTPs safely.</li>
+          <li><strong>Recon Synergy:</strong> Pair defensive hardening with authorized attack-surface discovery via <a href="https://night-hunter-0br7.onrender.com/" target="_blank" rel="noopener" style="color:var(--emerald);">NightHunter</a>.</li>
+        </ul>
+      </div>
+    </article>
+
+    <footer class="site-footer">
+      <span>&copy; 2026 snoofyyBOxx&trade; &middot; Built by Arnab Halder.</span>
+      <div>
+        <a href="index.html">Home</a>
+        <a href="legal/privacy.html">Privacy Policy</a>
+        <a href="legal/terms.html">Terms &amp; Conditions</a>
+        <a href="legal/trademarks.html">Trademarks &amp; Rights</a>
+        <a href="legal/disclaimer.html">Disclaimer</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

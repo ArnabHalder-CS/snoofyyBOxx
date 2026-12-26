@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>snoofyyBOxx // Portable Cyber Workspace</title>
+  <meta name="description" content="snoofyyBOxx is a free, private portable Linux cyber workspace featuring 4 real GUI browsers, Aegis NX & Sentinel X SOC, Auto-VAPT PDF reporting, and Mirage AI Decoy Trap." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,700&family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <style>
     :root {
-      --bg: #030508;
+      --bg: #040608;
+      --surface: #090d12;
       --line: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -20,127 +20,145 @@
       --amber: #ffaa00;
       --acid: #d4ff00;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
     html { scroll-behavior: smooth; }
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(125, 211, 252, 0.08), transparent 38%),
+        radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.07), transparent 40%),
+        #05080d;
       color: var(--text);
       font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
       overflow-x: hidden;
+      position: relative;
     }
-    #webgl-bg {
+    #ambient-bg {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 0;
       pointer-events: none;
+      z-index: 0;
     }
-    .wolf-aura {
+    body::before {
+      content: "";
       position: fixed;
       inset: 0;
-      background: url('./assets/snoofyyBOxx-hexwolf.jpg') center 38% / 560px no-repeat;
-      opacity: 0.08;
+      background: url('./assets/snoofyyBOxx-hexwolf.jpg') center 28% / 680px no-repeat;
+      opacity: 0.11;
+      filter: contrast(1.2) saturate(1.1);
       mix-blend-mode: screen;
       pointer-events: none;
+      z-index: 0;
+    }
+
+    .frame {
+      max-width: 1360px;
+      margin: 0 auto;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      position: relative;
       z-index: 1;
     }
 
-    /* Floating Header */
+    /* Top Bar */
     .topbar {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      padding: 18px 42px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 50;
-      background: linear-gradient(180deg, rgba(3,5,8,0.88) 0%, transparent 100%);
+      padding: 18px 40px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(4, 6, 8, 0.94);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      gap: 20px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
-    .brand img { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(125,211,252,0.35); }
-    .brand-mark { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; }
+    .brand-mark {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      color: var(--text);
+      white-space: nowrap;
+    }
     .brand-mark span {
       font-family: 'Archivo Black', sans-serif;
       background: linear-gradient(90deg, var(--ice), var(--emerald), var(--amber));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .nav-pill {
-      display: flex;
-      gap: 24px;
-      padding: 9px 22px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(8, 12, 18, 0.72);
-      backdrop-filter: blur(14px);
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .nav-pill a { color: inherit; text-decoration: none; font-weight: 500; }
-    .nav-pill a:hover { color: var(--ice); }
-    @media (max-width: 820px) { .nav-pill { display: none; } }
+    .nav-row { display: flex; gap: 28px; font-size: 14px; font-weight: 500; color: var(--muted); flex-wrap: wrap; }
+    .nav-row a { color: inherit; text-decoration: none; transition: color 0.15s; }
+    .nav-row a:hover { color: var(--ice); }
+    @media (max-width: 960px) { .nav-row { display: none; } .topbar { padding: 16px 22px; } }
 
-    .btn-acid {
+    .btn-accent {
       background: var(--acid);
-      color: #030508;
+      color: #040608;
       font-weight: 700;
       font-size: 13px;
-      padding: 12px 26px;
-      border-radius: 999px;
+      letter-spacing: 0.5px;
+      padding: 12px 24px;
       text-decoration: none;
+      border: none;
+      cursor: pointer;
       display: inline-block;
-      box-shadow: 0 0 26px rgba(212, 255, 0, 0.32);
+      box-shadow: 0 0 22px rgba(212, 255, 0, 0.25);
+      transition: opacity 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
     }
-    .btn-acid:hover { background: #e5ff54; box-shadow: 0 0 36px rgba(212, 255, 0, 0.55); }
+    .btn-accent:hover { background: #e2ff4d; box-shadow: 0 0 28px rgba(212, 255, 0, 0.45); }
     .btn-outline {
       border: 1px solid var(--line);
-      background: rgba(8, 12, 18, 0.65);
-      backdrop-filter: blur(10px);
       color: var(--text);
       padding: 12px 24px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 13px;
       text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      cursor: pointer;
       display: inline-block;
+      transition: border-color 0.15s, color 0.15s;
     }
     .btn-outline:hover { border-color: var(--ice); color: var(--ice); }
 
-    /* Chapters */
-    .chapters { position: relative; z-index: 5; }
-    .chapter {
-      min-height: 100vh;
-      padding: 110px 6vw 64px;
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
+    .hero-left {
+      padding: 84px 48px;
+      border-right: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: center;
+      gap: 24px;
     }
-    .hero-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 32px;
-      flex-wrap: wrap;
-      border-top: 1px solid var(--line);
-      padding-top: 28px;
-      background: linear-gradient(0deg, rgba(3,5,8,0.88) 0%, transparent 100%);
-    }
+    @media (max-width: 640px) { .hero-left { padding: 48px 22px; } }
     .kicker {
       font-family: 'Syne', sans-serif;
       font-style: italic;
       font-size: 13px;
       font-weight: 800;
       color: var(--ice);
-      letter-spacing: 1.8px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      transform: skewX(-6deg);
+      display: inline-block;
     }
     .mega-title {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: clamp(56px, 7.8vw, 114px);
+      font-size: clamp(54px, 6.8vw, 94px);
       font-weight: 700;
-      line-height: 0.92;
+      line-height: 0.95;
       letter-spacing: -2px;
     }
     .mega-title .brand-pre { color: var(--text); font-weight: 600; }
@@ -149,314 +167,735 @@
       background: linear-gradient(90deg, var(--ice), var(--emerald), var(--amber));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 32px rgba(125, 211, 252, 0.4));
+      filter: drop-shadow(0 0 22px rgba(125, 211, 252, 0.35));
+      letter-spacing: -3px;
     }
     .hero-calli {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
       font-weight: 700;
-      font-size: clamp(26px, 3vw, 42px);
+      font-size: clamp(28px, 3.2vw, 42px);
       color: var(--ice);
-      margin-top: 6px;
+      line-height: 1.1;
+      margin-top: -10px;
     }
-    .hero-copy {
-      max-width: 450px;
+    .hero-sub {
+      color: var(--muted);
+      max-width: 560px;
+      font-size: 17px;
+      line-height: 1.75;
       border-left: 2px solid var(--emerald);
       padding-left: 18px;
-      font-size: 15px;
-      color: var(--muted);
     }
-
-    .chapter-split {
-      justify-content: center;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-      gap: 48px;
-    }
-    @media (max-width: 920px) { .chapter-split { grid-template-columns: 1fr; } }
-    .glass-panel {
-      background: rgba(7, 11, 17, 0.72);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--line);
-      padding: 36px;
-    }
-    .sec-h {
-      font-family: 'Michroma', sans-serif;
-      font-size: clamp(24px, 3vw, 34px);
-      line-height: 1.25;
-      margin-bottom: 14px;
-    }
-    .sec-h em {
+    .hero-sub em {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
-      font-size: 1.38em;
+      font-size: 1.3em;
       color: var(--ice);
       font-weight: 700;
     }
-    .chap-counter {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: clamp(54px, 7vw, 96px);
-      font-weight: 700;
-      color: rgba(248, 250, 252, 0.85);
-      text-align: right;
-    }
-    .chap-counter span { color: var(--amber); }
+    .hero-sub .hi-white { color: var(--text); font-weight: 600; }
+    .hero-sub .hi-emerald { color: var(--emerald); font-weight: 600; }
+    .hero-sub .hi-amber { color: var(--amber); font-weight: 600; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
 
-    .dl-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-top: 28px;
-    }
-    @media (max-width: 820px) { .dl-grid { grid-template-columns: 1fr; } }
-    .dl-card {
-      background: rgba(7, 11, 17, 0.78);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--line);
-      padding: 28px;
+    .hero-right {
+      background: #030406;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
     }
-    .hud-float {
-      position: fixed;
-      bottom: 24px;
-      z-index: 3;
-      pointer-events: none;
-      border: 1px solid rgba(255, 59, 92, 0.35);
-      background: rgba(5, 8, 13, 0.78);
-      backdrop-filter: blur(10px);
-      padding: 12px 16px;
+    .wolf-stage {
+      flex: 1;
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .wolf-stage img { width: 100%; max-width: 340px; object-fit: contain; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+    }
+    .metric { padding: 22px 20px; border-right: 1px solid var(--line); }
+    .metric:last-child { border-right: none; }
+    .metric-val { font-size: 20px; font-weight: 700; color: var(--text); }
+    .metric-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Sections */
+    .modules-sec {
+      padding: 84px 48px;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 640px) { .modules-sec { padding: 56px 22px; } }
+    .sec-head { margin-bottom: 36px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+    .sec-head h2 {
+      font-family: 'Michroma', sans-serif;
+      font-size: clamp(22px, 2.5vw, 28px);
+      font-weight: 400;
+      margin-top: 8px;
+      letter-spacing: -0.5px;
+    }
+    .sec-head h2 em, .console-info h3 em, .term-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.48em;
+      color: var(--ice);
+      font-weight: 700;
+    }
+    .term-title { font-size: 28px; line-height: 1.15; margin-bottom: 12px; }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    @media (max-width: 860px) { .tabs-bar { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .tabs-bar { grid-template-columns: 1fr; } }
+    .tab-btn {
+      background: var(--bg);
+      border: none;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 20px 20px;
+      text-align: left;
+      color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn:hover { background: var(--surface); color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: inset 0 -3px 0 var(--amber);
+    }
+    .tab-btn.active span:last-child { color: var(--amber); }
+
+    .console-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      border: 1px solid var(--line);
+    }
+    @media (max-width: 860px) { .console-grid { grid-template-columns: 1fr; } }
+    .console-info {
+      padding: 36px;
+      border-right: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .console-info h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin: 8px 0 12px;
+    }
+    .console-info p { color: var(--muted); margin-bottom: 22px; }
+    .spec-table { width: 100%; border-collapse: collapse; }
+    .spec-table td {
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .spec-table td:first-child { color: var(--muted); width: 36%; }
+    .console-term {
+      padding: 36px;
+      background: #030406;
+      font-size: 15px;
+      line-height: 1.9;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* 3-Column Swiss Grids (Architecture, Blog, Download, Ecosystem) */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+    }
+    @media (max-width: 920px) { .grid-3 { grid-template-columns: 1fr; } }
+    .cell-card {
+      padding: 32px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .cell-card:nth-child(3n) { border-right: none; }
+    .cell-tag {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--ice);
+    }
+    .cell-title {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .cell-desc { color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .cell-link {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald);
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+    .cell-link:hover { color: var(--acid); }
+
+    /* Ecosystem 5-card grid */
+    .eco-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--line);
+    }
+    @media (max-width: 1120px) { .eco-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .eco-grid { grid-template-columns: 1fr; } }
+    .eco-card {
+      padding: 26px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.15s;
+    }
+    .eco-card:last-child { border-right: none; }
+    .eco-card:hover { background: #0d131b; }
+    .eco-badge {
       font-size: 11px;
-      width: 240px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--amber);
     }
-    .hud-float.left { left: 28px; }
-    .hud-float.right { right: 28px; border-color: rgba(255, 170, 0, 0.4); }
-    @media (max-width: 980px) { .hud-float { display: none; } }
+    .eco-name { font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); }
+    .eco-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    /* Download Cells */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+    }
+    @media (max-width: 820px) { .dl-grid { grid-template-columns: 1fr; } }
+    .dl-cell {
+      padding: 32px;
+      border-right: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .dl-cell:last-child { border-right: none; }
+    .dl-os { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+    .dl-meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    /* Footer */
+    .site-footer {
+      padding: 64px 48px 36px;
+      background: #030406;
+    }
+    @media (max-width: 640px) { .site-footer { padding: 44px 22px 28px; } }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 36px;
+      padding-bottom: 42px;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 960px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 580px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-h {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--ice);
+      margin-bottom: 14px;
+    }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-list a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.15s; }
+    .footer-list a:hover { color: var(--text); }
+    .footer-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      border-left: 2px solid var(--amber);
+      padding-left: 12px;
+    }
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <canvas id="webgl-bg"></canvas>
-  <div class="wolf-aura"></div>
-  <div class="hud-float left">
-    <div style="color:#ff3b5c; font-weight:700; letter-spacing:1px;">&#9888; ALERT: SYSTEM BREACH</div>
-    <div style="color:#94a3b8; margin-top:4px;">DATA LEAK GUARD &middot; ACCESS DENIED</div>
-    <div style="margin-top:8px; height:4px; background:rgba(255,59,92,0.2);"><div style="width:78%; height:100%; background:#ff3b5c;"></div></div>
-  </div>
-  <div class="hud-float right">
-    <div style="color:#ffaa00; font-weight:700; letter-spacing:1px;">&#9888; AEGIS NX // BREACH BLOCKED</div>
-    <div style="color:#94a3b8; margin-top:4px;">MITM &amp; PHISHING SHIELD ACTIVE</div>
-    <div style="margin-top:8px; height:4px; background:rgba(16,185,129,0.2);"><div style="width:94%; height:100%; background:#10b981;"></div></div>
-  </div>
+  <canvas id="ambient-bg"></canvas>
 
-  <header class="topbar">
-    <a href="#ch0" class="brand">
-      <img src="./assets/snoofyyBOxx-hexwolf.jpg" alt="snoofyyBOxx" />
-      <div class="brand-mark">snoofyy<span>BOxx</span></div>
-    </a>
-    <nav class="nav-pill">
-      <a href="#ch1">01 // Workspace</a>
-      <a href="#ch2">02 // Aegis NX &times; Sentinel X</a>
-      <a href="#ch3">03 // Download</a>
-    </nav>
-    <a href="#ch3" class="btn-acid">Download Free</a>
-  </header>
+  <div class="frame">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <a href="#top" class="brand-mark">snoofyy<span>BOxx</span></a>
+      <nav class="nav-row">
+        <a href="#modules">What's Inside</a>
+        <a href="#architecture">Architecture</a>
+        <a href="blog.html">Blog</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#download">Download</a>
+      </nav>
+      <a href="#download" class="btn-accent">Download Free</a>
+    </header>
 
-  <main class="chapters">
-    <section class="chapter" id="ch0">
-      <div class="hero-bottom">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="hero-left">
+        <div class="kicker">Free Portable Cyber Workspace</div>
+        <h1 class="mega-title">
+          <span class="brand-pre">snoofyy</span><span class="brand-boxx">BOxx</span>
+        </h1>
+        <div class="hero-calli">Private Cyber Workspace, Zero Trace.</div>
+        <p class="hero-sub">
+          Your private <em>Linux cyber workspace</em> at home. Includes <span class="hi-white">4 real GUI browsers</span>, <span class="hi-emerald">Aegis NX &amp; Sentinel X SOC</span>, and <span class="hi-amber">Auto-VAPT + Mirage Trap</span> &mdash; all in one <span class="hi-white">~1.5 GB package</span>.
+        </p>
+        <div class="hero-actions">
+          <a href="#download" class="btn-accent">Download for Free</a>
+          <a href="#modules" class="btn-outline">See What's Inside</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="wolf-stage">
+          <img src="./assets/snoofyyBOxx-hexwolf.jpg" alt="snoofyyBOxx Hex-Eye Wolf Emblem" />
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val">~1.5 GB</div>
+            <div class="metric-lbl">Single Download</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">4 Browsers</div>
+            <div class="metric-lbl">Tor &middot; Brave &middot; Firefox &middot; Chrome</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" style="color:var(--emerald);">100% Free</div>
+            <div class="metric-lbl">Runs Locally</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What's Inside -->
+    <section class="modules-sec" id="modules">
+      <div class="sec-head">
         <div>
-          <div class="kicker">00 / 03 &mdash; Portable Cyber Workspace</div>
-          <h1 class="mega-title">
-            <span class="brand-pre">snoofyy</span><span class="brand-boxx">BOxx</span>
-          </h1>
-          <div class="hero-calli">Private Cyber Workspace, Zero Trace.</div>
+          <div class="kicker">What's Inside</div>
+          <h2>Four Engines Built Into <em>One Package</em></h2>
         </div>
-        <div class="hero-copy">
-          Your private Linux cyber workspace at home. Includes <strong style="color:#fff;">4 real GUI browsers</strong>, <strong style="color:var(--emerald);">Aegis NX &amp; Sentinel X SOC</strong>, and <strong style="color:var(--amber);">Auto-VAPT + Mirage Trap</strong> &mdash; all in <strong style="color:#fff;">~1.5 GB</strong>.
-          <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
-            <a href="#ch3" class="btn-acid">Download Free</a>
-            <a href="#ch1" class="btn-outline">Explore System</a>
-          </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" onclick="selectTab('cafe', this)">
+          <span>01 &middot; Browsers &amp; VPN</span><span>Privacy</span>
+        </button>
+        <button class="tab-btn" onclick="selectTab('aegis', this)">
+          <span>02 &middot; Aegis NX</span><span>Defense</span>
+        </button>
+        <button class="tab-btn" onclick="selectTab('sentinel', this)">
+          <span>03 &middot; Sentinel X SOC</span><span>Logs</span>
+        </button>
+        <button class="tab-btn" onclick="selectTab('vapt', this)">
+          <span>04 &middot; VAPT &amp; Mirage</span><span>Audit</span>
+        </button>
+      </div>
+
+      <div class="console-grid">
+        <div class="console-info" id="tabInfo">
+          <div class="kicker">Disposable Linux Desktop</div>
+          <h3>4 Real <em>GUI Browsers</em></h3>
+          <p>Open suspicious links or browse privately inside a clean Linux desktop with built-in VPN &amp; Proxy routing, without risking your main Windows or Mac computer.</p>
+          <table class="spec-table">
+            <tr><td>Browsers</td><td>Tor, Brave, Firefox, Chrome</td></tr>
+            <tr><td>VPN &amp; Proxy</td><td>Proton, CF WARP, ProxyChains, Tor</td></tr>
+            <tr><td>Cleanup</td><td>Instant Session Purge on Exit</td></tr>
+          </table>
+        </div>
+        <div class="console-term" id="tabTerm">
+          <div class="term-title">Safe Browsing at Home</div>
+          <div>&bull; Full Linux desktop streamed in one window</div>
+          <div>&bull; Zero files or history left on your main PC</div>
+          <div style="color:var(--emerald); margin-top:10px;">&#10003; Ready in seconds after download</div>
         </div>
       </div>
     </section>
 
-    <section class="chapter chapter-split" id="ch1">
-      <div class="chap-counter" style="text-align:left;">01 <span>/ 03</span></div>
-      <div class="glass-panel">
-        <div class="kicker">01 / 03 &mdash; Inside The Box</div>
-        <h2 class="sec-h">4 Real Browsers &amp; <em>Built-In VPN</em></h2>
-        <p style="color:var(--muted);">
-          Launch real Linux GUI browsers (Tor, Brave, Firefox, Chrome) inside an isolated RAM-only workspace with built-in Proton/WARP VPN, ProxyChains, and Instant Session Purge.
-        </p>
-      </div>
-    </section>
-
-    <section class="chapter chapter-split" id="ch2">
-      <div class="glass-panel">
-        <div class="kicker">02 / 03 &mdash; Autonomous Defense &amp; SIEM</div>
-        <h2 class="sec-h">Aegis NX &times; <em>Sentinel X</em></h2>
-        <p style="color:var(--muted); margin-bottom:18px;">
-          Real-time MITM &amp; phishing protection, universal file (SHA-256) &amp; link scanning, Splunk-style log correlation, Auto-VAPT PDF reports, and Mirage AI decoy traps &mdash; built natively with zero 6 GB enterprise bloat.
-        </p>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px;">
-          <div style="border:1px solid var(--line); padding:14px; background:rgba(3,5,8,0.65);">
-            <strong style="color:var(--ice);">Aegis NX Shield</strong>
-            <div style="color:var(--muted); margin-top:4px;">Direct IP/domain firewall blocking &amp; threat guard.</div>
-          </div>
-          <div style="border:1px solid var(--line); padding:14px; background:rgba(3,5,8,0.65);">
-            <strong style="color:var(--amber);">Sentinel X &amp; Mirage</strong>
-            <div style="color:var(--muted); margin-top:4px;">Splunk-style log explorer &amp; AI decoy honeypots.</div>
-          </div>
+    <!-- Architecture & Capabilities -->
+    <section class="modules-sec" id="architecture" style="background: var(--surface);">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">System Architecture</div>
+          <h2>Built for Analysts, Defenders &amp; <em>Zero-Trace Ops</em></h2>
         </div>
       </div>
-      <div class="chap-counter">02 <span>/ 03</span></div>
+
+      <div class="grid-3">
+        <div class="cell-card">
+          <div>
+            <div class="cell-tag">01 // Ephemeral Isolation</div>
+            <h3 class="cell-title" style="margin-top:8px;">Disposable Linux Desktop</h3>
+            <p class="cell-desc" style="margin-top:10px;">Every browser, terminal, and file inspection runs inside an isolated local Linux container. Closing the session purges cookies, cache, and temporary artifacts automatically.</p>
+          </div>
+          <span class="cell-link">ZERO HOST PERSISTENCE</span>
+        </div>
+
+        <div class="cell-card">
+          <div>
+            <div class="cell-tag">02 // Built-in Routing</div>
+            <h3 class="cell-title" style="margin-top:8px;">GUI Browsers + VPN &amp; Proxy</h3>
+            <p class="cell-desc" style="margin-top:10px;">Launch Tor Browser, Brave, Firefox, or Chrome side-by-side with desktop VPN toggles (Proton VPN, Cloudflare WARP) and ProxyChains without manual CLI config.</p>
+          </div>
+          <span class="cell-link">4 BROWSERS &middot; MULTI-HOP</span>
+        </div>
+
+        <div class="cell-card">
+          <div>
+            <div class="cell-tag">03 // Active Defense</div>
+            <h3 class="cell-title" style="margin-top:8px;">Aegis NX Shield</h3>
+            <p class="cell-desc" style="margin-top:10px;">Real-time MITM inspection, homograph/phishing domain detection, instant SHA-256 &amp; URL reputation checks, and 1-click Direct Admin IP/Domain blocking.</p>
+          </div>
+          <span class="cell-link">REAL-TIME MITM GUARD</span>
+        </div>
+
+        <div class="cell-card">
+          <div>
+            <div class="cell-tag">04 // Lightweight SIEM</div>
+            <h3 class="cell-title" style="margin-top:8px;">Sentinel X SOC &amp; Logs</h3>
+            <p class="cell-desc" style="margin-top:10px;">Splunk-grade log parsing for `.log`, `.json`, `.csv`, and `.txt` telemetry in under 50 MB RAM, paired with live severity timelines and YARA malware triage.</p>
+          </div>
+          <span class="cell-link">&lt; 50 MB SIEM ENGINE</span>
+        </div>
+
+        <div class="cell-card">
+          <div>
+            <div class="cell-tag">05 // Executive Reporting</div>
+            <h3 class="cell-title" style="margin-top:8px;">Auto-VAPT PDF Reports</h3>
+            <p class="cell-desc" style="margin-top:10px;">Run authorized port discovery, TLS/header verification, and tech-stack fingerprinting with clean, shareable executive PDF reports generated locally.</p>
+          </div>
+          <span class="cell-link">AUTHORIZED AUDIT SUITE</span>
+        </div>
+
+        <div class="cell-card">
+          <div>
+            <div class="cell-tag">06 // Cyber Deception</div>
+            <h3 class="cell-title" style="margin-top:8px;">Mirage AI Decoy Trap</h3>
+            <p class="cell-desc" style="margin-top:10px;">Deploy realistic decoy SSH shells, fake admin panels, and canary tokens inside your sandbox to capture attacker TTPs without exposing real assets.</p>
+          </div>
+          <span class="cell-link">HONEYPOT TELEMETRY</span>
+        </div>
+      </div>
     </section>
 
-    <section class="chapter" id="ch3" style="justify-content:center;">
-      <div class="kicker">03 / 03 &mdash; Free Local Release</div>
-      <h2 class="sec-h">Download snoofyyBOxx for <em>Your System</em></h2>
+    <!-- Engineering & Security Blog -->
+    <section class="modules-sec" id="blog">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">Research &amp; Engineering Notes</div>
+          <h2>From the snoofyyBOxx <em>Security Blog</em></h2>
+        </div>
+        <a href="blog.html" class="btn-outline">Read All Articles &rarr;</a>
+      </div>
+
+      <div class="grid-3">
+        <article class="cell-card">
+          <div>
+            <div class="cell-tag">SIEM Architecture &middot; 5 min read</div>
+            <h3 class="cell-title" style="margin-top:8px;">Why We Replaced 6 GB SIEM Bloat with Sentinel X (&lt; 50 MB)</h3>
+            <p class="cell-desc" style="margin-top:10px;">Traditional enterprise log tools demand 8–16 GB RAM just to inspect local incidents. Here is how Sentinel X parses logs and runs YARA triage on any laptop.</p>
+          </div>
+          <a href="blog.html#sentinel-x" class="cell-link">READ ARTICLE &rarr;</a>
+        </article>
+
+        <article class="cell-card">
+          <div>
+            <div class="cell-tag">Privacy Engineering &middot; 4 min read</div>
+            <h3 class="cell-title" style="margin-top:8px;">Zero-Trace Browsing: Inside snoofyyBOxx's Ephemeral Linux Desktop</h3>
+            <p class="cell-desc" style="margin-top:10px;">Why opening unknown links in your primary Windows or macOS browser is risky, and how disposable GUI browsers + VPN routing eliminate host residue.</p>
+          </div>
+          <a href="blog.html#zero-trace" class="cell-link">READ ARTICLE &rarr;</a>
+        </article>
+
+        <article class="cell-card">
+          <div>
+            <div class="cell-tag">Active Defense &middot; 6 min read</div>
+            <h3 class="cell-title" style="margin-top:8px;">Stopping MITM &amp; Lookalike Phishing with Aegis NX &amp; Mirage Trap</h3>
+            <p class="cell-desc" style="margin-top:10px;">Combining deterministic TLS/TLD verification with deceptive canary traps so defenders detect probes before payloads land.</p>
+          </div>
+          <a href="blog.html#aegis-mirage" class="cell-link">READ ARTICLE &rarr;</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="modules-sec" id="download" style="background: var(--surface);">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">Free Local Release</div>
+          <h2>Download snoofyyBOxx for <em>Your System</em></h2>
+        </div>
+      </div>
+
       <div class="dl-grid">
-        <div class="dl-card">
-          <div><div class="dl-os">Windows</div><div style="color:var(--muted);">Windows 10 / 11 (64-bit) &middot; 1.52 GB</div></div>
-          <a href="#ch3" class="btn-acid" style="text-align:center;" onclick="alert('Windows package (1.52 GB) will be packaged in the build step.'); return false;">Download Windows</a>
+        <div class="dl-cell">
+          <div>
+            <div class="dl-os">Windows</div>
+            <div class="dl-meta">Windows 10 / 11 (64-bit) &middot; 1.52 GB &middot; Local Installer</div>
+          </div>
+          <a href="#download" class="btn-accent" style="text-align:center;" onclick="alert('Windows package (1.52 GB) will be packaged in the build step.'); return false;">Download for Windows</a>
         </div>
-        <div class="dl-card">
-          <div><div class="dl-os">Linux</div><div style="color:var(--muted);">Ubuntu / Debian / Arch &middot; 1.40 GB</div></div>
-          <a href="#ch3" class="btn-acid" style="text-align:center;" onclick="alert('Linux package (1.40 GB) will be packaged in the build step.'); return false;">Download Linux</a>
+
+        <div class="dl-cell">
+          <div>
+            <div class="dl-os">Linux</div>
+            <div class="dl-meta">Ubuntu / Debian / Arch &middot; 1.40 GB &middot; AppImage / Tarball</div>
+          </div>
+          <a href="#download" class="btn-accent" style="text-align:center;" onclick="alert('Linux package (1.40 GB) will be packaged in the build step.'); return false;">Download for Linux</a>
         </div>
-        <div class="dl-card">
-          <div><div class="dl-os">macOS</div><div style="color:var(--muted);">Apple Silicon &amp; Intel &middot; 1.58 GB</div></div>
-          <a href="#ch3" class="btn-acid" style="text-align:center;" onclick="alert('macOS package (1.58 GB) will be packaged in the build step.'); return false;">Download macOS</a>
+
+        <div class="dl-cell">
+          <div>
+            <div class="dl-os">macOS</div>
+            <div class="dl-meta">Apple Silicon &amp; Intel &middot; 1.58 GB &middot; Universal DMG</div>
+          </div>
+          <a href="#download" class="btn-accent" style="text-align:center;" onclick="alert('macOS package (1.58 GB) will be packaged in the build step.'); return false;">Download for macOS</a>
         </div>
       </div>
     </section>
-  </main>
+
+    <!-- Connected Product Ecosystem -->
+    <section class="modules-sec" id="ecosystem">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">Connected Security Suite</div>
+          <h2>Explore Our <em>Product Ecosystem</em></h2>
+        </div>
+      </div>
+
+      <div class="eco-grid">
+        <a class="eco-card" href="https://snoofyyboxx.onrender.com/">
+          <div>
+            <div class="eco-badge">Current Site</div>
+            <div class="eco-name" style="margin-top:6px;">snoofyyBOxx</div>
+            <p class="eco-desc" style="margin-top:8px;">Portable Linux cyber workspace with 4 GUI browsers, Aegis NX, Sentinel X SOC &amp; Mirage Trap.</p>
+          </div>
+          <span class="cell-link">LIVE WORKSPACE &rarr;</span>
+        </a>
+
+        <a class="eco-card" href="https://be-a-mastermind.onrender.com/" target="_blank" rel="noopener">
+          <div>
+            <div class="eco-badge">Cloud Cyber Range</div>
+            <div class="eco-name" style="margin-top:6px;">Be a Mastermind</div>
+            <p class="eco-desc" style="margin-top:8px;">62+ multi-range Red Team &amp; SOC Blue Team labs featuring ROCK Bank, CartKart &amp; NexusCorp.</p>
+          </div>
+          <span class="cell-link">VISIT PLATFORM &rarr;</span>
+        </a>
+
+        <a class="eco-card" href="https://rockbank-academy.onrender.com/" target="_blank" rel="noopener">
+          <div>
+            <div class="eco-badge">Interactive Labs</div>
+            <div class="eco-name" style="margin-top:6px;">ROCK Bank Academy</div>
+            <p class="eco-desc" style="margin-top:8px;">Cloud-safe simulated banking target, Burp/DevTools walkthroughs, and live SOC defense challenges.</p>
+          </div>
+          <span class="cell-link">LAUNCH ACADEMY &rarr;</span>
+        </a>
+
+        <a class="eco-card" href="https://night-hunter-0br7.onrender.com/" target="_blank" rel="noopener">
+          <div>
+            <div class="eco-badge">Recon &amp; OSINT</div>
+            <div class="eco-name" style="margin-top:6px;">NightHunter</div>
+            <p class="eco-desc" style="margin-top:8px;">Automated attack-surface reconnaissance, port discovery, and security intelligence console.</p>
+          </div>
+          <span class="cell-link">OPEN NIGHTHUNTER &rarr;</span>
+        </a>
+
+        <a class="eco-card" href="https://arnabhalder-cs.github.io/" target="_blank" rel="noopener">
+          <div>
+            <div class="eco-badge">Creator &amp; Research</div>
+            <div class="eco-name" style="margin-top:6px;">Arnab Halder</div>
+            <p class="eco-desc" style="margin-top:8px;">Cybersecurity engineer portfolio, research write-ups, architecture case studies, and contact.</p>
+          </div>
+          <span class="cell-link">VIEW PORTFOLIO &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="brand-mark">snoofyy<span>BOxx</span></a>
+          <p class="footer-note">
+            Portable, local-first cybersecurity workspace engineered by Arnab Halder. Built strictly for privacy isolation, SOC log triage, defensive monitoring, and authorized security testing.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-h">Workspace</div>
+          <ul class="footer-list">
+            <li><a href="#modules">Four Core Engines</a></li>
+            <li><a href="#architecture">System Architecture</a></li>
+            <li><a href="blog.html">Security &amp; Engineering Blog</a></li>
+            <li><a href="#download">Download Packages</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-h">Connected Products</div>
+          <ul class="footer-list">
+            <li><a href="https://be-a-mastermind.onrender.com/" target="_blank" rel="noopener">Be a Mastermind</a></li>
+            <li><a href="https://rockbank-academy.onrender.com/" target="_blank" rel="noopener">ROCK Bank Academy</a></li>
+            <li><a href="https://night-hunter-0br7.onrender.com/" target="_blank" rel="noopener">NightHunter</a></li>
+            <li><a href="https://arnabhalder-cs.github.io/" target="_blank" rel="noopener">Arnab Halder Portfolio</a></li>
+            <li><a href="https://github.com/ArnabHalder-CS/snoofyyBOxx" target="_blank" rel="noopener">GitHub Repository</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-h">Legal &amp; Rights</div>
+          <ul class="footer-list">
+            <li><a href="legal/privacy.html">Privacy Policy</a></li>
+            <li><a href="legal/terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="legal/trademarks.html">Trademarks &amp; IP Rights</a></li>
+            <li><a href="legal/disclaimer.html">Safety &amp; Legal Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 snoofyyBOxx&trade; &middot; Built by Arnab Halder. All Rights Reserved.</span>
+        <span>Aegis NX&trade; &middot; Sentinel X&trade; &middot; Mirage Trap&trade; &middot; Local-First Cyber Workspace</span>
+      </div>
+    </footer>
+  </div>
 
   <script>
-    // Dotted World Cyber-Attack Map + Glowing Comet Arcs (Matching Reference)
+    const DATA = {
+      cafe: {
+        info: `<div class="kicker">Disposable Linux Desktop</div>
+          <h3>4 Real <em>GUI Browsers</em></h3>
+          <p>Open suspicious links or browse privately inside a clean Linux desktop with built-in VPN &amp; Proxy routing, without risking your main Windows or Mac computer.</p>
+          <table class="spec-table">
+            <tr><td>Browsers</td><td>Tor, Brave, Firefox, Chrome</td></tr>
+            <tr><td>VPN &amp; Proxy</td><td>Proton, CF WARP, ProxyChains, Tor</td></tr>
+            <tr><td>Cleanup</td><td>Instant Session Purge on Exit</td></tr>
+          </table>`,
+        term: `<div class="term-title">Safe Browsing at Home</div>
+          <div>&bull; Full Linux desktop streamed in one window</div>
+          <div>&bull; Zero files or history left on your main PC</div>
+          <div style="color:var(--emerald); margin-top:10px;">&#10003; Ready in seconds after download</div>`
+      },
+      aegis: {
+        info: `<div class="kicker">Active Defense Engine</div>
+          <h3>Aegis NX <em>Shield</em></h3>
+          <p>Real-time protection against MITM, phishing domains, and brute-force attacks with a 1-click Direct Admin Block system.</p>
+          <table class="spec-table">
+            <tr><td>Protection</td><td>MITM, Phishing &amp; Brute-Force Guard</td></tr>
+            <tr><td>Blocking</td><td>Direct IP &amp; Domain Firewall Rules</td></tr>
+            <tr><td>Scanner</td><td>Instant File (SHA-256) &amp; Link Audit</td></tr>
+          </table>`,
+        term: `<div class="term-title">Stop Threats Before They Land</div>
+          <div>&bull; Flags unencrypted HTTP, lookalike TLDs &amp; risky executables</div>
+          <div>&bull; Admin can block any IP or domain in 1 click</div>
+          <div style="color:var(--emerald); margin-top:10px;">&#10003; Zero cloud dependency</div>`
+      },
+      sentinel: {
+        info: `<div class="kicker">Enterprise-Grade SIEM</div>
+          <h3>Sentinel X <em>SOC &amp; Logs</em></h3>
+          <p>Splunk-style searchable log explorer and live analytics engine built in under 50 MB instead of 6 GB of heavy Java tools.</p>
+          <table class="spec-table">
+            <tr><td>Log Reader</td><td>Parses .log, .json, .txt &amp; .csv</td></tr>
+            <tr><td>Visuals</td><td>Live Timelines &amp; Severity Breakdown</td></tr>
+            <tr><td>Forensics</td><td>Packet X-Ray &amp; YARA Malware Triage</td></tr>
+          </table>`,
+        term: `<div class="term-title">Full Visibility, Zero Bloat</div>
+          <div>&bull; Upload any system or web log for instant parsing</div>
+          <div>&bull; Filter Critical, High &amp; Medium events in real time</div>
+          <div style="color:var(--emerald); margin-top:10px;">&#10003; Built-in Digital Forensics Kit</div>`
+      },
+      vapt: {
+        info: `<div class="kicker">Audit &amp; Deception</div>
+          <h3>Auto-VAPT &amp; <em>Mirage Trap</em></h3>
+          <p>Run automated security checks with executive PDF reports, plus deploy fake AI decoy services that trap and profile attackers.</p>
+          <table class="spec-table">
+            <tr><td>Auto-VAPT</td><td>Port Recon, Tech Stack, Headers &amp; PDF</td></tr>
+            <tr><td>Mirage Trap</td><td>Fake SSH, Fake Admin &amp; Canary Files</td></tr>
+            <tr><td>Isolation</td><td>100% Isolated from Host OS</td></tr>
+          </table>`,
+        term: `<div class="term-title">Audit &amp; Outsmart Attackers</div>
+          <div>&bull; Generates clean executive PDF reports in minutes</div>
+          <div>&bull; Silently diverts probes into fake AI decoy shells</div>
+          <div style="color:var(--emerald); margin-top:10px;">&#10003; Ready for authorized testing</div>`
+      }
+    };
+
+    function selectTab(key, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tabInfo').innerHTML = DATA[key].info;
+      document.getElementById('tabTerm').innerHTML = DATA[key].term;
+    }
+
+    // Subtle Luxury Ambient Particle Drift
     (function () {
-      const canvas = document.getElementById('webgl-bg');
-      const ctx = canvas.getContext('2d');
+      const c = document.getElementById('ambient-bg');
+      const ctx = c.getContext('2d');
       let w, h;
-      const resize = () => {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      };
+      const resize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
       window.addEventListener('resize', resize);
       resize();
-
-      const continents = [
-        [0.12,0.22,0.16,0.20],[0.18,0.24,0.14,0.22],[0.20,0.34,0.11,0.14],[0.25,0.44,0.06,0.10],
-        [0.29,0.54,0.09,0.16],[0.31,0.68,0.06,0.16],
-        [0.45,0.20,0.11,0.14],[0.48,0.26,0.09,0.10],
-        [0.47,0.40,0.12,0.20],[0.51,0.56,0.08,0.18],
-        [0.57,0.18,0.26,0.24],[0.64,0.38,0.10,0.16],[0.74,0.34,0.12,0.16],
-        [0.78,0.64,0.10,0.13]
-      ];
-
-      const mapDots = [];
-      for (let gx = 0; gx < 110; gx++) {
-        for (let gy = 0; gy < 60; gy++) {
-          const nx = gx / 110, ny = gy / 60;
-          const inside = continents.some(([cx, cy, cw, ch]) => {
-            const dx = (nx - cx) / (cw * 0.65), dy = (ny - cy) / (ch * 0.65);
-            return dx * dx + dy * dy < 1.0 && Math.random() > 0.18;
-          });
-          if (inside) mapDots.push({ nx, ny, a: 0.18 + Math.random() * 0.28 });
-        }
-      }
-
-      const hubs = [
-        { x: 0.24, y: 0.34, col: '#ff3b5c' },
-        { x: 0.16, y: 0.36, col: '#ffaa00' },
-        { x: 0.49, y: 0.27, col: '#ff3b5c' },
-        { x: 0.56, y: 0.24, col: '#ffaa00' },
-        { x: 0.66, y: 0.44, col: '#7dd3fc' },
-        { x: 0.76, y: 0.48, col: '#10b981' },
-        { x: 0.82, y: 0.34, col: '#ff3b5c' },
-        { x: 0.82, y: 0.68, col: '#7dd3fc' },
-        { x: 0.32, y: 0.62, col: '#ffaa00' }
-      ];
-
-      const arcs = [
-        [0, 2, '#ff3b5c'], [2, 4, '#ffaa00'], [1, 6, '#7dd3fc'],
-        [3, 0, '#ff3b5c'], [4, 5, '#10b981'], [6, 7, '#7dd3fc'],
-        [8, 2, '#ffaa00'], [5, 2, '#ff3b5c'], [2, 6, '#ffaa00'],
-        [0, 4, '#7dd3fc'], [3, 4, '#ff3b5c'], [1, 5, '#10b981']
-      ].map(([a, b, col], idx) => ({
-        a: hubs[a], b: hubs[b], col, t: idx * 0.08, speed: 0.0045 + (idx % 3) * 0.0018
+      const pts = Array.from({ length: 45 }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+        r: Math.random() * 1.4 + 0.6
       }));
-
-      let pulse = 0;
       function draw() {
-        ctx.fillStyle = '#030508';
-        ctx.fillRect(0, 0, w, h);
-        pulse += 0.04;
-
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.035)';
-        ctx.lineWidth = 1;
-        for (let x = 0; x < w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-        for (let y = 0; y < h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-
-        mapDots.forEach(d => {
-          ctx.fillStyle = `rgba(125, 211, 252, ${d.a})`;
-          ctx.fillRect(d.nx * w, d.ny * h, 2.2, 2.2);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.28)';
+        pts.forEach(p => {
+          p.x = (p.x + p.vx + w) % w;
+          p.y = (p.y + p.vy + h) % h;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         });
-
-        arcs.forEach(arc => {
-          const x1 = arc.a.x * w, y1 = arc.a.y * h;
-          const x2 = arc.b.x * w, y2 = arc.b.y * h;
-          const mx = (x1 + x2) / 2;
-          const my = Math.min(y1, y2) - Math.hypot(x2 - x1, y2 - y1) * 0.28;
-
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.quadraticCurveTo(mx, my, x2, y2);
-          ctx.strokeStyle = arc.col + '55';
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-
-          arc.t = (arc.t + arc.speed) % 1;
-          const t = arc.t, it = 1 - t;
-          const px = it * it * x1 + 2 * it * t * mx + t * t * x2;
-          const py = it * it * y1 + 2 * it * t * my + t * t * y2;
-
-          const grad = ctx.createRadialGradient(px, py, 0, px, py, 14);
-          grad.addColorStop(0, '#ffffff');
-          grad.addColorStop(0.3, arc.col);
-          grad.addColorStop(1, 'transparent');
-          ctx.fillStyle = grad;
-          ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
-        });
-
-        hubs.forEach((hb, i) => {
-          const hx = hb.x * w, hy = hb.y * h;
-          const r = 18 + Math.sin(pulse + i) * 7;
-          const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, r);
-          g.addColorStop(0, '#ffffff');
-          g.addColorStop(0.25, hb.col);
-          g.addColorStop(1, 'transparent');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI * 2); ctx.fill();
-        });
-
         requestAnimationFrame(draw);
       }
       draw();
-
-      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-        gsap.registerPlugin(ScrollTrigger);
-        gsap.utils.toArray('.glass-panel').forEach(panel => {
-          gsap.from(panel, {
-            y: 40, opacity: 0, duration: 0.85, ease: 'power3.out',
-            scrollTrigger: { trigger: panel, start: 'top 84%' }
-          });
-        });
-      }
     })();
   </script>
 </body>
