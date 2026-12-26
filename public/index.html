@@ -504,24 +504,67 @@
       const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.12, transparent: true, opacity: 0.75 }));
       scene.add(particles);
 
-      // Ch0: Multi-Layered Glowing Cyber-Vault Core
-      const coreGroup = new THREE.Group();
-      const innerOrb = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(1.4, 2),
-        new THREE.MeshBasicMaterial({ color: 0x7dd3fc, wireframe: true })
+      // Ch0: Hollywood 3D Cyber-Warfare Earth Globe + Live Curved Attack/Defense Arcs
+      const earthGroup = new THREE.Group();
+      const earthSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(3.1, 32, 24),
+        new THREE.MeshStandardMaterial({ color: 0x04101d, emissive: 0x082f49, emissiveIntensity: 0.7, roughness: 0.4, metalness: 0.8 })
       );
-      const midShell = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.3, 2.3, 0.5, 6),
-        new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true })
+      const earthWire = new THREE.Mesh(
+        new THREE.SphereGeometry(3.14, 28, 20),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc, wireframe: true, transparent: true, opacity: 0.35 })
       );
-      midShell.rotation.x = Math.PI / 2;
-      const outerRing = new THREE.Mesh(
-        new THREE.TorusGeometry(3.3, 0.06, 16, 60),
-        new THREE.MeshBasicMaterial({ color: 0xd4ff00 })
+      const satRing = new THREE.Mesh(
+        new THREE.TorusGeometry(4.1, 0.04, 12, 80),
+        new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.7 })
       );
-      coreGroup.add(innerOrb, midShell, outerRing);
-      coreGroup.position.set(0, 1.4, 2);
-      scene.add(coreGroup);
+      satRing.rotation.x = Math.PI / 2.6;
+      earthGroup.add(earthSphere, earthWire, satRing);
+
+      // Curved 3D Attack & Defense Arcs across Earth
+      const arcPackets = [];
+      const arcColors = [0xff3b5c, 0xffaa00, 0x7dd3fc, 0xd4ff00];
+      const latLonToVec = (lat, lon, r) => {
+        const phi = (90 - lat) * (Math.PI / 180);
+        const theta = (lon + 180) * (Math.PI / 180);
+        return new THREE.Vector3(
+          -r * Math.sin(phi) * Math.cos(theta),
+          r * Math.cos(phi),
+          r * Math.sin(phi) * Math.sin(theta)
+        );
+      };
+      const routes = [
+        [40, -74, 51, 0], [35, 139, 19, 72], [55, 37, 37, -122],
+        [-33, 151, 1, 103], [28, 77, 48, 2], [-23, -46, 52, 13],
+        [31, 121, 25, 55], [43, -79, 35, 139]
+      ];
+      routes.forEach((rt, idx) => {
+        const v1 = latLonToVec(rt[0], rt[1], 3.16);
+        const v2 = latLonToVec(rt[2], rt[3], 3.16);
+        const mid = v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(4.7);
+        const curve = new THREE.QuadraticBezierCurve3(v1, mid, v2);
+        const col = arcColors[idx % arcColors.length];
+        const arcLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(curve.getPoints(36)),
+          new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.75 })
+        );
+        earthGroup.add(arcLine);
+
+        // Glowing Server Node Markers
+        const n1 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: col }));
+        n1.position.copy(v1);
+        const n2 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+        n2.position.copy(v2);
+        earthGroup.add(n1, n2);
+
+        // Traveling Attack/Defense Packet Pulse
+        const pkt = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), new THREE.MeshBasicMaterial({ color: 0xd4ff00 }));
+        earthGroup.add(pkt);
+        arcPackets.push({ mesh: pkt, curve, speed: 0.005 + (idx % 3) * 0.0025, t: idx * 0.13 });
+      });
+
+      earthGroup.position.set(0, 1.5, 2.2);
+      scene.add(earthGroup);
 
       // Ch1: Architectural Server Monoliths + Glowing Fiber Backbone
       const palette = [0x7dd3fc, 0x10b981, 0xffaa00, 0xd4ff00];
@@ -593,10 +636,12 @@
         camera.position.copy(pos);
         camera.lookAt(look.x, look.y - 0.3, look.z - 6);
 
-        coreGroup.rotation.y += 0.006;
-        innerOrb.rotation.x += 0.01;
-        outerRing.rotation.x += 0.008;
-        outerRing.rotation.y -= 0.005;
+        earthGroup.rotation.y += 0.0035;
+        satRing.rotation.z += 0.005;
+        arcPackets.forEach(p => {
+          p.t = (p.t + p.speed) % 1;
+          p.mesh.position.copy(p.curve.getPointAt(p.t));
+        });
         gateA.rotation.z += 0.012;
         gateB.rotation.z -= 0.012;
         particles.rotation.y += 0.0006;
