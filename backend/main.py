@@ -949,8 +949,18 @@ def _run_winget_install(key: str, winget_id: str, label: str, post_launch_fn=Non
             if post_launch_fn:
                 post_launch_fn()
         else:
-            err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip().splitlines()[-1][:140]
-            INSTALL_STATUS[key] = {"status": "failed", "message": f"{label} install failed ({err}). Approve UAC if prompted."}
+            # Elevated UAC fallback for installers requiring admin (e.g. Proton VPN / WARP network drivers)
+            INSTALL_STATUS[key] = {"status": "installing", "message": f"Waiting for Windows UAC approval to install {label}..."}
+            uac_cmd = f"Start-Process winget -ArgumentList 'install --id {winget_id} -e --accept-package-agreements --accept-source-agreements' -Verb RunAs -Wait"
+            p2 = subprocess.run(["powershell", "-NoProfile", "-Command", uac_cmd], capture_output=True, text=True, timeout=300)
+            if p2.returncode == 0:
+                INSTALL_STATUS[key] = {"status": "installed", "message": f"{label} installed!"}
+                _append_log("Medium", "Installer", f"Installed {label} ({winget_id}) via UAC")
+                if post_launch_fn:
+                    post_launch_fn()
+            else:
+                err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip().splitlines()[-1][:140]
+                INSTALL_STATUS[key] = {"status": "failed", "message": f"{label} install failed ({err})."}
     except Exception as exc:
         INSTALL_STATUS[key] = {"status": "failed", "message": f"{label} install error: {exc}"}
 
