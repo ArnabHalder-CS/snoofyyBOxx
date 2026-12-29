@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://snoofyyboxx.onrender.com/sitemap.xml

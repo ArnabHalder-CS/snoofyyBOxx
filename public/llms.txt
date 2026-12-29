@@ -1,0 +1,21 @@
+# snoofyyBOxx
+> Local-first Portable Cyber Workspace, Aegis-NS Intelligent Firewall, Sentinel X SOC, Kali Linux CLI Subsystem, and Mirage Decoy Trap built by Arnab Halder.
+
+## Official Links
+- Website: https://snoofyyboxx.onrender.com/
+- Security & Engineering Blog: https://snoofyyboxx.onrender.com/blog.html
+- GitHub Repository: https://github.com/ArnabHalder-CS/snoofyyBOxx
+- Latest Release (v1.2.0): https://github.com/ArnabHalder-CS/snoofyyBOxx/releases/tag/v1.2.0
+
+## Key Capabilities
+- **Isolated GUI Browsers:** Tor, Brave, Firefox, and Chrome in ephemeral sessions with Aegis-NS Guard Proxy (:8899) and Manifest V3 DevTools Extension.
+- **Embedded Kali Linux CLI (`snoofyy-core`):** Hidden WSL2 Kali Rolling CLI using dynamic sparse storage on Windows without VirtualBox.
+- **Aegis-NS Firewall:** Real-time GeoIP, Telecom/ASN, Google Maps & OSINT threat detection, OS-level Windows Firewall blocking, Laptop Tamper & Baseline Integrity Guard, Downloads Watchdog, and Mobile Push Alerts.
+- **Sentinel X SOC:** Lightweight (< 50 MB) SIEM ingesting live Windows Event Logs, Byte-Level Malware & Payload Scanner, and Universal File/URL Scanner.
+- **Mirage Decoy Trap:** Real SSH honeypot listener (:2222) synced with Aegis-NS Blocklist and Sentinel X SOC.
+
+## Connected Security Ecosystem (Arnab Halder)
+- Be a Mastermind (62+ Multi-Range Cyber Labs): https://be-a-mastermind.onrender.com/
+- ROCK Bank Academy: https://rockbank-academy.onrender.com/
+- NightHunter Defensive Suite: https://night-hunter-0br7.onrender.com/
+- Creator Portfolio: https://arnabhalder-cs.github.io/
