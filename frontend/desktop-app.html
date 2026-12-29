@@ -826,6 +826,19 @@ Windows CMD/PowerShell commands (dir, cls, ipconfig) are disabled. Type 'help' f
   </div>
 
   <script>
+    async function pollInstallKey(key, msgEl) {
+      const timer = setInterval(async () => {
+        try {
+          const r = await fetch('/api/install/status');
+          const all = await r.json();
+          const st = all[key];
+          if (!st) return;
+          if (msgEl) msgEl.innerHTML = `<span style="color:${st.status === 'installed' ? 'var(--emerald)' : (st.status === 'failed' ? 'var(--danger)' : 'var(--amber)')};">${escHtml(st.message)}</span>`;
+          if (st.status !== 'installing') clearInterval(timer);
+        } catch (_) { clearInterval(timer); }
+      }, 3000);
+    }
+
     async function launchDemoBrowser(name) {
       const msg = document.getElementById('browserLaunchMsg');
       if (msg) msg.textContent = `Launching ${name}...`;
@@ -836,7 +849,8 @@ Windows CMD/PowerShell commands (dir, cls, ipconfig) are disabled. Type 'help' f
           body: JSON.stringify({ browser: name })
         });
         const data = await res.json();
-        if (msg) msg.innerHTML = `<span style="color:${data.launched ? 'var(--emerald)' : 'var(--amber)'};">${data.launched ? `Launched ${name} isolated session.` : escHtml(data.message)}</span>`;
+        if (msg) msg.innerHTML = `<span style="color:${data.launched ? 'var(--emerald)' : 'var(--amber)'};">${escHtml(data.message)}</span>`;
+        if (data.installing) pollInstallKey(name.toLowerCase(), msg);
       } catch (err) {
         if (msg) msg.textContent = 'Launch error: ' + err;
       }
@@ -1344,6 +1358,7 @@ Windows CMD/PowerShell commands (dir, cls, ipconfig) are disabled. Type 'help' f
       });
       const d = await res.json();
       if (msg) msg.innerHTML = `<span style="color:${d.launched ? 'var(--emerald)' : 'var(--amber)'};">${escHtml(d.message)}</span>`;
+      if (d.installing) pollInstallKey(`vpn_${name.toLowerCase()}`, msg);
     }
 
     async function syncWindowsEvents() {

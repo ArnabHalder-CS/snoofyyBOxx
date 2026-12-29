@@ -705,20 +705,29 @@ async def vpn_connect(req: BrowserRequest) -> dict[str, Any]:
         return {"ok": True, "launched": True, "message": "Connected Cloudflare WARP tunnel."}
 
     vpn_map = {
-        "proton": ([str(prog64 / "Proton/VPN/ProtonVPN.Launcher.exe"), str(prog86 / "Proton/VPN/ProtonVPN.Launcher.exe")], "Proton.ProtonVPN"),
+        "proton": ([str(prog64 / "Proton/VPN/ProtonVPN.Launcher.exe"), str(prog86 / "Proton/VPN/ProtonVPN.Launcher.exe"), str(local_app / "Proton/VPN/ProtonVPN.Launcher.exe")], "Proton.ProtonVPN"),
         "warp": ([str(prog64 / "Cloudflare/Cloudflare WARP/Cloudflare WARP.exe"), str(prog86 / "Cloudflare/Cloudflare WARP/Cloudflare WARP.exe")], "Cloudflare.Warp"),
         "windscribe": ([str(prog64 / "Windscribe/Windscribe.exe"), str(prog86 / "Windscribe/Windscribe.exe")], "Windscribe.Windscribe"),
         "tuxler": ([str(local_app / "TuxlerVPN/TuxlerVPN.exe"), str(prog64 / "TuxlerVPN/TuxlerVPN.exe")], ""),
     }
     paths, winget_id = vpn_map.get(v, ([], ""))
-    for p in paths:
-        if Path(p).is_file():
-            subprocess.Popen([p], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            _append_log("Medium", "VPN Tunnel", f"Launched {v.title()} VPN client")
-            return {"ok": True, "launched": True, "message": f"Launched {v.title()} VPN client."}
+
+    def _try_vpn() -> tuple[bool, str]:
+        for p in paths:
+            if Path(p).is_file():
+                _launch_gui_app(["cmd", "/c", "start", "", p])
+                _append_log("Medium", "VPN Tunnel", f"Launched {v.title()} VPN client")
+                return True, f"Opened {v.title()} VPN client."
+        return False, ""
+
+    ok, msg = _try_vpn()
+    if ok:
+        return {"ok": True, "launched": True, "message": msg}
+    if INSTALL_STATUS.get(f"vpn_{v}", {}).get("status") == "installing":
+        return {"ok": True, "launched": False, "installing": True, "message": INSTALL_STATUS[f"vpn_{v}"]["message"]}
     if winget_id and shutil.which("winget"):
-        threading.Thread(target=lambda: subprocess.run(["winget", "install", winget_id, "--accept-package-agreements", "--accept-source-agreements"], capture_output=True), daemon=True).start()
-        return {"ok": True, "launched": False, "installing": True, "message": f"Installing {v.title()} VPN ({winget_id}) in background via host winget..."}
+        threading.Thread(target=_run_winget_install, args=(f"vpn_{v}", winget_id, f"{v.title()} VPN", _try_vpn), daemon=True).start()
+        return {"ok": True, "launched": False, "installing": True, "message": f"Installing {v.title()} VPN silently via winget (will auto-open when ready)..."}
     return {"ok": False, "launched": False, "message": f"{v.title()} VPN client not found on host."}
 
 
@@ -919,6 +928,38 @@ async def download_extension() -> FileResponse:
     return FileResponse(zip_path, filename="snoofyyBOxx-AegisNS-Extension.zip", media_type="application/zip")
 
 
+INSTALL_STATUS: dict[str, dict[str, Any]] = {}
+
+
+def _launch_gui_app(cmd_args: list[str]) -> None:
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen(cmd_args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
+
+
+def _run_winget_install(key: str, winget_id: str, label: str, post_launch_fn=None) -> None:
+    INSTALL_STATUS[key] = {"status": "installing", "message": f"Downloading & installing {label} ({winget_id}) via winget..."}
+    try:
+        proc = subprocess.run(
+            ["winget", "install", "--id", winget_id, "-e", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"],
+            capture_output=True, text=True, timeout=300,
+        )
+        if proc.returncode == 0:
+            INSTALL_STATUS[key] = {"status": "installed", "message": f"{label} installed!"}
+            _append_log("Medium", "Installer", f"Installed {label} ({winget_id})")
+            if post_launch_fn:
+                post_launch_fn()
+        else:
+            err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip().splitlines()[-1][:140]
+            INSTALL_STATUS[key] = {"status": "failed", "message": f"{label} install failed ({err}). Approve UAC if prompted."}
+    except Exception as exc:
+        INSTALL_STATUS[key] = {"status": "failed", "message": f"{label} install error: {exc}"}
+
+
+@app.get("/api/install/status")
+async def get_install_status() -> dict[str, Any]:
+    return dict(INSTALL_STATUS)
+
+
 @app.post("/api/browsers/open")
 async def open_browser(req: BrowserRequest) -> dict[str, Any]:
     import tempfile, threading
@@ -968,35 +1009,37 @@ async def open_browser(req: BrowserRequest) -> dict[str, Any]:
     }
 
     candidates, winget_id = candidates_map.get(b, ([], ""))
-    for exe in candidates:
-        resolved = exe if Path(exe).is_file() else shutil.which(exe)
-        if resolved:
-            profile_dir = Path(tempfile.gettempdir()) / f"snoofyy-isolated-{b}"
-            profile_dir.mkdir(parents=True, exist_ok=True)
-            proxy_flag = ["--proxy-server=http://127.0.0.1:8899"] if GUARD_PROXY_STATE.get("running") else []
-            ext_dir = BASE_DIR / "extension"
-            ext_flag = [f"--load-extension={ext_dir}"] if ext_dir.is_dir() else []
-            if b in ("chrome", "brave", "edge"):
-                cmd = [resolved, "--incognito", f"--user-data-dir={profile_dir}", "--no-first-run", *proxy_flag, *ext_flag]
-            elif b == "firefox":
-                cmd = [resolved, "--private-window", "-no-remote", "-profile", str(profile_dir)]
-            else:
-                cmd = [resolved]
-            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            _append_log("Medium", "Browser Launcher", f"Launched isolated {b.title()} session (Guard Proxy: {'ON' if proxy_flag else 'OFF'})")
-            return {"ok": True, "browser": b, "launched": True, "message": f"Launched isolated {b.title()} session{' with Aegis-NS Guard Proxy (:8899)' if proxy_flag else ''}."}
+
+    def _try_launch() -> tuple[bool, str]:
+        for exe in candidates:
+            resolved = exe if Path(exe).is_file() else shutil.which(exe)
+            if resolved:
+                profile_dir = Path(tempfile.gettempdir()) / f"snoofyy-isolated-{b}"
+                profile_dir.mkdir(parents=True, exist_ok=True)
+                proxy_flag = ["--proxy-server=http://127.0.0.1:8899"] if GUARD_PROXY_STATE.get("running") else []
+                if b in ("chrome", "brave", "edge"):
+                    cmd = ["cmd", "/c", "start", "", resolved, "--incognito", f"--user-data-dir={profile_dir}", "--no-first-run", *proxy_flag]
+                elif b == "firefox":
+                    cmd = ["cmd", "/c", "start", "", resolved, "-private-window"]
+                else:
+                    cmd = ["cmd", "/c", "start", "", resolved]
+                _launch_gui_app(cmd)
+                _append_log("Medium", "Browser Launcher", f"Launched {b.title()} (Guard Proxy: {'ON' if proxy_flag else 'OFF'})")
+                return True, f"Opened {b.title()}{' with Aegis-NS Guard Proxy (:8899)' if proxy_flag else ''}."
+        return False, ""
+
+    ok, msg = _try_launch()
+    if ok:
+        return {"ok": True, "browser": b, "launched": True, "message": msg}
+
+    if INSTALL_STATUS.get(b, {}).get("status") == "installing":
+        return {"ok": True, "browser": b, "launched": False, "installing": True, "message": INSTALL_STATUS[b]["message"]}
 
     if winget_id and shutil.which("winget"):
-        threading.Thread(
-            target=lambda: subprocess.run(
-                ["winget", "install", winget_id, "--accept-package-agreements", "--accept-source-agreements"],
-                capture_output=True,
-            ),
-            daemon=True,
-        ).start()
-        return {"ok": True, "browser": b, "launched": False, "installing": True, "message": f"Installing {b.title()} ({winget_id}) automatically in background... click Open again in ~30s."}
+        threading.Thread(target=_run_winget_install, args=(b, winget_id, b.title(), _try_launch), daemon=True).start()
+        return {"ok": True, "browser": b, "launched": False, "installing": True, "message": f"Installing {b.title()} silently via winget (will auto-open when ready)..."}
 
-    return {"ok": False, "browser": b, "launched": False, "message": f"{b.title()} could not be auto-installed (winget unavailable)."}
+    return {"ok": False, "browser": b, "launched": False, "message": f"{b.title()} not found and winget unavailable."}
 
 
 @app.post("/api/vapt/scan")
