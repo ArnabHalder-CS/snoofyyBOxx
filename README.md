@@ -62,7 +62,6 @@
 - **Be a Mastermind (62+ Multi-Range Cyber Labs):** https://be-a-mastermind.onrender.com/
 - **ROCK Bank Academy:** https://rockbank-academy.onrender.com/
 - **NightHunter Defensive Suite:** https://night-hunter-0br7.onrender.com/
-- **Arnab Halder Portfolio:** https://arnabhalder-cs.github.io/
 
 ---
 
