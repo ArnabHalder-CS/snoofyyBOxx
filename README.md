@@ -1,12 +1,25 @@
 # snoofyyBOxx
 
-**Portable Cyber Workspace · Aegis-NS Firewall · Sentinel X SOC · Kali Linux CLI · Mirage Trap**
+**Zero-VirtualBox Kali Linux CLI · OS-Enforced Aegis-NS Firewall · Sentinel X SIEM · Isolated Browsers — in one local-first workspace.**
 
 [![Live Website](https://img.shields.io/badge/Website-snoofyyboxx.onrender.com-7dd3fc?style=for-the-badge)](https://snoofyyboxx.onrender.com/)
 [![Release](https://img.shields.io/badge/Release-v1.2.0-d4ff00?style=for-the-badge)](https://github.com/ArnabHalder-CS/snoofyyBOxx/releases/tag/v1.2.0)
-[![License](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](./LICENSE)
+[![License](https://img.shields.io/badge/License-GPL--3.0-10b981?style=for-the-badge)](./LICENSE)
 
-**snoofyyBOxx** is a local-first cybersecurity workspace engineered by **Arnab Halder**. It unifies isolated privacy browsing, an OS-enforced intelligent firewall, lightweight SIEM & malware triage, real-time cyber deception, and a hidden Kali Linux CLI subsystem inside one workspace.
+> **Why snoofyyBOxx?** Instead of installing a 10 GB VirtualBox VM, a 6 GB SIEM stack, and separate privacy tools, `snoofyyBOxx` gives you a hidden WSL2 Kali Rolling CLI (sharing normal host storage), an OS-enforced firewall with GeoIP/Google Maps threat tracking, a `< 50 MB` SIEM + malware scanner, and isolated browsers in one ~42 MB app.
+
+---
+
+## Live Workspace Preview
+
+### 1. Mission Control (2.5s Live Telemetry & Posture Score)
+![snoofyyBOxx Mission Control](./public/assets/mission-control.png)
+
+### 2. Aegis-NS Firewall (GeoIP, Google Maps, OSINT, Tamper Guard & Mobile Push)
+![snoofyyBOxx Aegis-NS Firewall](./public/assets/aegis-ns.png)
+
+### 3. Embedded Kali Linux CLI (`snoofyy-core` with Live Syntax Highlighting)
+![snoofyyBOxx Kali Linux Terminal](./public/assets/kali-terminal.png)
 
 ---
 
@@ -47,5 +60,5 @@
 
 ## Legal, Safety & License
 
-- **License:** [MIT License](./LICENSE) &middot; Copyright &copy; 2026 Arnab Halder
+- **License:** [GNU General Public License v3.0 (GPL-3.0)](./LICENSE) &middot; Copyright &copy; 2026 Arnab Halder
 - **Authorized Use Only:** Built strictly for privacy isolation, defensive monitoring, and authorized security auditing. See [Privacy Policy](https://snoofyyboxx.onrender.com/legal/privacy.html), [Terms](https://snoofyyboxx.onrender.com/legal/terms.html), [Trademarks](https://snoofyyboxx.onrender.com/legal/trademarks.html), and [Disclaimer](https://snoofyyboxx.onrender.com/legal/disclaimer.html).
