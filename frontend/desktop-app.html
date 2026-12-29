@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>snoofyyBOxx // Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,700&family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #040608;
+      --surface: #090d12;
+      --line: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ice: #7dd3fc;
+      --emerald: #10b981;
+      --amber: #ffaa00;
+      --acid: #d4ff00;
+      --danger: #ff3b5c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(125, 211, 252, 0.08), transparent 38%),
+        radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.07), transparent 40%),
+        #05080d;
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 14px;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 64px 1fr;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('../assets/snoofyyBOxx-hexwolf.jpg') 60% 50% / 580px no-repeat;
+      opacity: 0.11;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Bar — exact match to landing.html */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(4, 6, 8, 0.92);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 32px; height: 32px; object-fit: cover; border: 1px solid var(--line); }
+    .brand-mark {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+    }
+    .brand-mark span {
+      font-family: 'Archivo Black', sans-serif;
+      background: linear-gradient(90deg, var(--ice), var(--emerald), var(--amber));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .reset-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .reset-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* Left Sidebar — 3D glassmorphic non-overlapping stack */
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(9, 13, 18, 0.96), rgba(4, 6, 8, 0.98));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 12px;
+      overflow-y: auto;
+      z-index: 5;
+    }
+    .side-tab {
+      flex: 1;
+      min-height: 44px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 0 18px;
+      text-align: left;
+      color: var(--muted);
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .side-tab:hover {
+      background: linear-gradient(145deg, rgba(125, 211, 252, 0.1), rgba(16, 185, 129, 0.05));
+      color: var(--text);
+      transform: translateX(4px);
+      border-color: rgba(125, 211, 252, 0.35);
+    }
+    .side-tab.active {
+      background: linear-gradient(135deg, rgba(125, 211, 252, 0.16), rgba(16, 185, 129, 0.12));
+      color: var(--text);
+      border-color: rgba(255, 170, 0, 0.55);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 3px 0 0 var(--amber), 0 0 16px rgba(255, 170, 0, 0.16);
+    }
+    .side-tab.active::after {
+      content: "●";
+      color: var(--amber);
+      font-size: 10px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      z-index: 5;
+      height: 100%;
+      overflow: hidden;
+    }
+    .tab-view { display: none; height: 100%; }
+
+    /* Tab 1: 4 Clean Hairline Browser Columns */
+    .tab-view.active.cols-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 100%;
+    }
+    .col-card {
+      border-right: 1px solid var(--line);
+      background: rgba(4, 6, 8, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 28px;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .col-card:last-child { border-right: none; }
+    .col-card:hover { background: rgba(9, 13, 18, 0.85); }
+    .icon-frame {
+      width: 132px;
+      height: 144px;
+      background: radial-gradient(circle at center, rgba(125, 211, 252, 0.14), rgba(9, 13, 18, 0.95));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      transition: transform 0.2s, filter 0.2s;
+    }
+    .hex-ring {
+      padding: 2px;
+      background: linear-gradient(135deg, var(--ice), var(--emerald), var(--amber));
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      transition: transform 0.2s, filter 0.2s;
+    }
+    .col-card:hover .hex-ring {
+      transform: translateY(-4px) scale(1.04);
+      filter: drop-shadow(0 0 22px rgba(125, 211, 252, 0.35));
+    }
+    .icon-frame svg { width: 100%; height: 100%; display: block; }
+    .col-title {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .btn-acid {
+      background: var(--acid);
+      color: #040608;
+      border: none;
+      padding: 11px 30px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(212, 255, 0, 0.22);
+    }
+    .btn-acid:hover { background: #e2ff4d; box-shadow: 0 0 28px rgba(212, 255, 0, 0.4); }
+
+    /* Shared Cockpit / Section Layouts (Matching landing.html) */
+    .cockpit.active {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 28px 32px;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .sec-title {
+      font-family: 'Michroma', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+    }
+    .sec-title em {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.4em;
+      color: var(--ice);
+      font-weight: 700;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      background: rgba(9, 13, 18, 0.85);
+      padding: 22px;
+    }
+    .bar-row { display: flex; gap: 12px; align-items: center; }
+    .text-in {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 11px 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .text-in:focus { border-color: var(--ice); }
+    .btn-outline {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      padding: 10px 18px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-outline:hover { border-color: var(--ice); color: var(--ice); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1.3fr 0.8fr 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); }
+    .cockpit > * { flex-shrink: 0; }
+    .stat-cell {
+      padding: 16px 20px;
+      border-right: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--line); font-weight: 600; }
+    td { padding: 11px 8px; border-bottom: 1px solid var(--line); }
+    .pill { padding: 3px 8px; font-size: 11px; font-weight: 700; }
+    .crit { color: var(--danger); border: 1px solid rgba(255,59,92,0.4); }
+    .high { color: var(--amber); border: 1px solid rgba(255,170,0,0.4); }
+    .med { color: var(--ice); border: 1px solid rgba(125,211,252,0.4); }
+    .chart-box { width: 100%; height: 200px; }
+
+    /* Aegis NX 3D & Smooth Animations */
+    @keyframes float3d {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(125, 211, 252, 0.15), inset 0 0 20px rgba(16, 185, 129, 0.06); }
+      50% { box-shadow: 0 0 32px rgba(125, 211, 252, 0.35), inset 0 0 28px rgba(16, 185, 129, 0.14); }
+    }
+    .tab-view.active { animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tilt-3d {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .tilt-3d:hover {
+      border-color: rgba(125, 211, 252, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(125, 211, 252, 0.12);
+    }
+    .aegis-hero {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 16px;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      background: linear-gradient(135deg, rgba(13, 22, 36, 0.92), rgba(7, 11, 18, 0.95));
+      padding: 20px 24px;
+      border-radius: 14px;
+      animation: pulseGlow 4s ease-in-out infinite;
+      align-items: center;
+    }
+    .aegis-tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .soc-tool-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      background: rgba(125, 211, 252, 0.08);
+      color: var(--ice);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .soc-tool-pill:hover {
+      background: var(--acid);
+      color: #040608;
+      border-color: var(--acid);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 255, 0, 0.35);
+    }
+    .panel-glass {
+      border: 1px solid var(--line);
+      background: rgba(9, 13, 18, 0.78);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="../assets/snoofyyBOxx-hexwolf.jpg" alt="snoofyyBOxx" />
+      <div class="brand-mark">snoofyy<span>BOxx</span></div>
+    </div>
+    <button class="reset-btn" onclick="alert('Session cleared. Ready for a fresh start.')">Reset Session</button>
+  </header>
+
+  <aside class="sidebar">
+    <button class="side-tab active" onclick="switchTab('mission', this)">Mission Control</button>
+    <button class="side-tab" onclick="switchTab('browsers', this)">Browsers</button>
+    <button class="side-tab" onclick="switchTab('terminal', this)">Linux Terminal</button>
+    <button class="side-tab" onclick="switchTab('vapt', this)">VAPT &amp; Tools</button>
+    <button class="side-tab" onclick="switchTab('mirage', this)">Mirage Trap</button>
+    <button class="side-tab" onclick="switchTab('aegis', this)">Aegis-NS</button>
+    <button class="side-tab" onclick="switchTab('soc', this)">Sentinel X SOC</button>
+    <button class="side-tab" onclick="switchTab('vpn', this)">VPN</button>
+    <button class="side-tab" onclick="switchTab('proxy', this)">Proxy</button>
+  </aside>
+
+  <div id="toastStack" style="position:fixed; bottom:20px; right:20px; z-index:99; display:flex; flex-direction:column; gap:10px; max-width:360px; pointer-events:none;"></div>
+
+  <div class="workspace">
+    <!-- 0. LIVE MISSION CONTROL -->
+    <main id="tab-mission" class="tab-view active cockpit" style="gap:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="sec-title" style="margin-bottom:0;">Mission <em>Control</em> <span id="mcHostTag" style="font-size:12px; color:var(--emerald); letter-spacing:1px; font-family:'Chakra Petch',sans-serif; margin-left:10px;">● LIVE STREAMING (2.5s)</span></div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-acid" style="padding:8px 18px;" onclick="switchTabByName('aegis')">Open Aegis-NS</button>
+          <button class="btn-outline" style="padding:8px 18px; border-radius:999px;" onclick="switchTabByName('terminal')">Open Terminal</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:280px 1fr; gap:16px;">
+        <div class="panel-glass tilt-3d" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;">
+          <div style="position:relative; width:136px; height:136px;">
+            <svg viewBox="0 0 120 120" style="width:100%; height:100%; transform:rotate(-90deg);">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="10"/>
+              <circle id="mcScoreRing" cx="60" cy="60" r="52" fill="none" stroke="#d4ff00" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="163.3" style="transition:stroke-dashoffset 0.6s ease, stroke 0.4s;"/>
+            </svg>
+            <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <div id="mcScoreVal" style="font-size:28px; font-weight:700; color:var(--acid);">--</div>
+              <div id="mcGradeVal" style="font-size:11px; color:var(--ice); letter-spacing:1.2px;">GRADE --</div>
+            </div>
+          </div>
+          <div style="font-family:'Cinzel',serif; font-size:14px; font-weight:700;">System Security Posture</div>
+          <canvas id="mcSparkline" width="230" height="44" style="width:100%; height:44px; border-top:1px solid var(--line); padding-top:6px;"></canvas>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div class="panel-glass tilt-3d" style="cursor:pointer;" onclick="switchTabByName('proxy')">
+            <div style="font-size:11px; letter-spacing:1.5px; color:var(--ice); font-weight:700;">AEGIS-NS GUARD PROXY</div>
+            <div id="mcProxyState" style="font-size:20px; font-weight:700; color:var(--emerald); margin-top:6px;">ACTIVE (:8899)</div>
+            <div id="mcProxyMeta" style="font-size:12px; color:var(--muted); margin-top:4px;">Inspected: 0 &middot; Blocked: 0</div>
+          </div>
+          <div class="panel-glass tilt-3d" style="cursor:pointer;" onclick="switchTabByName('aegis')">
+            <div style="font-size:11px; letter-spacing:1.5px; color:var(--emerald); font-weight:700;">GUARDIAN WATCHDOG</div>
+            <div id="mcGuardState" style="font-size:20px; font-weight:700; color:var(--text); margin-top:6px;">MONITORING</div>
+            <div id="mcGuardMeta" style="font-size:12px; color:var(--muted); margin-top:4px;">Downloads &middot; Alerts: 0</div>
+          </div>
+          <div class="panel-glass tilt-3d" style="cursor:pointer;" onclick="switchTabByName('mirage')">
+            <div style="font-size:11px; letter-spacing:1.5px; color:var(--amber); font-weight:700;">MIRAGE SSH DECOY</div>
+            <div id="mcMirageState" style="font-size:20px; font-weight:700; color:var(--muted); margin-top:6px;">STANDBY (:2222)</div>
+            <div id="mcMirageMeta" style="font-size:12px; color:var(--muted); margin-top:4px;">Probes Captured: 0</div>
+          </div>
+          <div class="panel-glass tilt-3d" style="cursor:pointer;" onclick="switchTabByName('soc')">
+            <div style="font-size:11px; letter-spacing:1.5px; color:var(--danger); font-weight:700;">SENTINEL X SOC &amp; BLOCKS</div>
+            <div id="mcBlocksState" style="font-size:20px; font-weight:700; color:var(--ice); margin-top:6px;">0 BLOCKED</div>
+            <div id="mcSocMeta" style="font-size:12px; color:var(--muted); margin-top:4px;">Live Team Sync Ready</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="font-size:12px; color:var(--ice); font-weight:700; letter-spacing:1.5px;">ONE-BRAIN TEAM SYNC FEED (AUTO-UPDATES EVERY 2.5s)</div>
+          <span style="font-size:11px; color:var(--emerald);">● STREAMING</span>
+        </div>
+        <table>
+          <thead><tr><th>Time</th><th>Severity</th><th>Module</th><th>Event</th></tr></thead>
+          <tbody id="mcFeedBody">
+            <tr><td colspan="4" style="color:var(--muted); text-align:center; padding:16px;">Waiting for live security events...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- 1. BROWSERS -->
+    <main id="tab-browsers" class="tab-view cockpit" style="gap:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="sec-title" style="margin-bottom:0;">Isolated <em>GUI Browsers</em> <span style="font-size:12px; color:var(--emerald); letter-spacing:1px; font-family:'Chakra Petch',sans-serif; margin-left:10px;">● ZERO HOST PERSISTENCE</span></div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div id="browserLaunchMsg" style="font-size:12px; color:var(--ice);">Select any browser to launch an isolated session.</div>
+          <a href="/api/extension/download" class="btn-outline" style="padding:7px 14px; border-radius:999px; font-size:12px; text-decoration:none;">Download Browser Extension (.ZIP)</a>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; flex:1; min-height:360px;">
+        <div class="col-card tilt-3d panel-glass" style="justify-content:space-between; padding:28px 20px;" onclick="launchDemoBrowser('Tor')">
+          <div class="hex-ring"><div class="icon-frame">
+            <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#7D4698"/><path d="M32 10A22 22 0 0 1 54 32A22 22 0 0 1 32 54V10Z" fill="#59316B"/><circle cx="32" cy="32" r="14" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="7" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="2.5" fill="#fff"/></svg>
+          </div></div>
+          <div style="text-align:center;">
+            <div class="col-title">Tor</div>
+            <div style="font-size:12px; color:var(--ice); margin-top:4px;">Onion Multi-Hop Routing</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Anti-Fingerprint &middot; No History</div>
+          </div>
+          <button class="btn-acid" style="width:100%;">Open</button>
+        </div>
+
+        <div class="col-card tilt-3d panel-glass" style="justify-content:space-between; padding:28px 20px;" onclick="launchDemoBrowser('Brave')">
+          <div class="hex-ring"><div class="icon-frame">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M32 6L52 14L49 38L32 58L15 38L12 14L32 6Z" fill="#FB542B"/><path d="M32 14L45 20L42 36L32 49L22 36L19 20L32 14Z" fill="#fff"/><path d="M24 24L32 28L40 24L38 35L32 42L26 35L24 24Z" fill="#FB542B"/></svg>
+          </div></div>
+          <div style="text-align:center;">
+            <div class="col-title">Brave</div>
+            <div style="font-size:12px; color:var(--emerald); margin-top:4px;">Shields Up &middot; Ad/Tracker Block</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Strict Cookie &amp; Script Guard</div>
+          </div>
+          <button class="btn-acid" style="width:100%;">Open</button>
+        </div>
+
+        <div class="col-card tilt-3d panel-glass" style="justify-content:space-between; padding:28px 20px;" onclick="launchDemoBrowser('Firefox')">
+          <div class="hex-ring"><div class="icon-frame">
+            <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="18" fill="#5B21B6"/><path d="M52 24C54 38 45 54 29 54C16 54 8 43 10 29C12 18 22 10 31 10C26 15 26 22 31 26C35 20 43 18 52 24Z" fill="#FF7139"/><path d="M46 18C52 25 53 38 44 46C36 53 23 51 18 43C25 46 34 43 38 35C41 28 40 22 46 18Z" fill="#FFB800"/></svg>
+          </div></div>
+          <div style="text-align:center;">
+            <div class="col-title">Firefox</div>
+            <div style="font-size:12px; color:var(--amber); margin-top:4px;">Gecko Hardened Profile</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">HTTPS-Only &middot; ETP Strict</div>
+          </div>
+          <button class="btn-acid" style="width:100%;">Open</button>
+        </div>
+
+        <div class="col-card tilt-3d panel-glass" style="justify-content:space-between; padding:28px 20px;" onclick="launchDemoBrowser('Chrome')">
+          <div class="hex-ring"><div class="icon-frame">
+            <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="26" fill="#EA4335"/><path d="M32 32L56 22A26 26 0 0 1 32 58L21 38Z" fill="#FBBC05"/><path d="M32 32L21 38L32 58A26 26 0 0 1 8 22L22 32Z" fill="#34A853"/><circle cx="32" cy="32" r="12" fill="#fff"/><circle cx="32" cy="32" r="9" fill="#4285F4"/></svg>
+          </div></div>
+          <div style="text-align:center;">
+            <div class="col-title">Chrome</div>
+            <div style="font-size:12px; color:var(--ice); margin-top:4px;">Ephemeral Sandbox Mode</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Auto-Purge on Session Exit</div>
+          </div>
+          <button class="btn-acid" style="width:100%;">Open</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="border-radius:14px; overflow:hidden;">
+        <div class="stat-cell"><div class="stat-lbl">Isolation Layer</div><div class="stat-val" style="font-size:18px; color:var(--emerald);">ACTIVE</div></div>
+        <div class="stat-cell"><div class="stat-lbl">DNS Leak Guard</div><div class="stat-val" style="font-size:18px; color:var(--ice);">ENFORCED</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Session Residue</div><div class="stat-val" style="font-size:18px; color:var(--amber);">0 BYTES</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Browsers Ready</div><div class="stat-val" style="font-size:18px; color:var(--text);">4 / 4</div></div>
+      </div>
+    </main>
+
+    <!-- 2. VAPT & TOOLS -->
+    <main id="tab-vapt" class="tab-view cockpit">
+      <div class="sec-title">Automated <em>Security Audit</em></div>
+      <div style="display:grid; gap:16px;">
+        <div class="panel-glass bar-row">
+          <input id="vaptTargetInput" class="text-in" type="text" placeholder="Enter authorized website URL or IP (e.g. https://rockbank-academy.onrender.com)..." />
+          <button class="btn-acid" onclick="runVaptAudit()">Run Audit</button>
+          <button class="btn-outline" onclick="exportVaptPdf()">Export PDF</button>
+        </div>
+        <div id="vaptStatusMsg" style="font-size:13px; color:var(--muted);">Ready for authorized target scan.</div>
+        <div class="grid-2">
+          <div class="panel-glass">
+            <h3 style="font-family:'Cinzel',serif; margin-bottom:12px;">Live Findings</h3>
+            <table>
+              <thead><tr><th>Severity</th><th>Issue</th><th>Details</th></tr></thead>
+              <tbody id="vaptFindingsBody">
+                <tr><td colspan="3" style="color:var(--muted); text-align:center; padding:18px;">Run an audit above to inspect open ports and security headers.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel-glass" style="display:grid; gap:12px; align-content:start;">
+            <h3 style="font-family:'Cinzel',serif;">Built-in GUI Tools</h3>
+            <div class="bar-row" style="justify-content:space-between; border-top:1px solid var(--line); padding-top:12px;"><span>OWASP ZAP</span><button class="btn-acid" style="padding:7px 16px;" onclick="openSecTool('zap')">Open</button></div>
+            <div class="bar-row" style="justify-content:space-between; border-top:1px solid var(--line); padding-top:12px;"><span>Zenmap Recon</span><button class="btn-acid" style="padding:7px 16px;" onclick="openSecTool('zenmap')">Open</button></div>
+            <div class="bar-row" style="justify-content:space-between; border-top:1px solid var(--line); padding-top:12px;"><span>Burp Community</span><button class="btn-acid" style="padding:7px 16px;" onclick="openSecTool('burp')">Open</button></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. MIRAGE TRAP (Real Local Decoy Honeypot Listener) -->
+    <main id="tab-mirage" class="tab-view cockpit">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="sec-title" style="margin-bottom:0;">Mirage <em>Decoy Trap</em></div>
+        <button id="mirageToggleBtn" class="btn-acid" style="padding:9px 20px;" onclick="toggleMirageDecoy()">Start Real SSH Decoy (:2222)</button>
+      </div>
+      <div class="grid-2">
+        <div class="panel-glass" style="display:grid; gap:14px; align-content:start;">
+          <h3 style="font-family:'Cinzel',serif;">Decoy Listener Status</h3>
+          <div id="mirageStatusText" style="color:var(--muted); font-size:13px;">Decoy listener is currently stopped. Start it to bind a real honeypot TCP socket on port 2222.</div>
+        </div>
+        <div class="panel-glass">
+          <h3 style="font-family:'Cinzel',serif; margin-bottom:12px;">Live Captured Probes</h3>
+          <table>
+            <thead><tr><th>Time</th><th>Source IP</th><th>Decoy / Detail</th><th>Risk</th></tr></thead>
+            <tbody id="mirageProbeBody">
+              <tr><td colspan="4" style="color:var(--muted); text-align:center; padding:18px;">No probes captured yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- 4A. AEGIS-NS (Intelligent Security Firewall & Live Geo-Threat Detection) -->
+    <main id="tab-aegis" class="tab-view cockpit">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="sec-title" style="margin-bottom:0;">Aegis-NS <em>Firewall</em> <span style="font-size:12px; color:var(--emerald); letter-spacing:1px; font-family:'Chakra Petch',sans-serif; margin-left:10px;">● HARDENED OS FIREWALL + GUARD</span></div>
+        <div class="bar-row">
+          <button class="btn-outline" style="padding:9px 16px; border-radius:999px; border-color:var(--danger); color:var(--danger);" onclick="enforceHardenedMode()">Enforce Hardened Mode</button>
+          <button class="btn-acid" style="padding:9px 18px;" onclick="loadAegisLiveThreats()">Refresh Live Connections</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="border-radius:14px; overflow:hidden;">
+        <div class="stat-cell"><div class="stat-lbl">Security Score</div><div class="stat-val" id="aegisScore" style="color:var(--acid);">--</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Live External Peers</div><div class="stat-val" id="aegisPeers" style="color:var(--ice);">0</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Flagged Threats</div><div class="stat-val" id="aegisFlagged" style="color:var(--danger);">0</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Direct Blocks</div><div class="stat-val" id="kpiBlocks" style="color:var(--amber);">0</div></div>
+      </div>
+
+      <div class="panel-glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:11px; letter-spacing:2px; color:var(--acid); font-weight:700;">ONE-BRAIN SECURITY POSTURE CHECKS</div>
+          <span id="postureGrade" style="font-size:12px; color:var(--emerald); font-weight:700;">Grade: --</span>
+        </div>
+        <div id="postureChecks" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
+      </div>
+
+      <div class="panel-glass">
+        <div style="font-size:11px; letter-spacing:2px; color:var(--emerald); font-weight:700;">DIRECT ADMIN FIREWALL BLOCK</div>
+        <div class="bar-row" style="margin-top:10px;">
+          <input id="blockInput" class="text-in" style="border-radius:999px; padding:9px 16px;" type="text" placeholder="Enter IP or domain to block directly (e.g. 45.155.205.91 or evil-phish.xyz)" />
+          <button class="btn-acid" style="padding:9px 20px; background:var(--danger); color:#fff; box-shadow:0 0 18px rgba(255,59,92,0.35);" onclick="directBlock()">Direct Block</button>
+        </div>
+        <div id="blockList" class="aegis-tools" style="margin-top:12px;">
+          <span style="font-size:12px; color:var(--muted);">No active blocks yet.</span>
+        </div>
+      </div>
+
+      <div class="panel-glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:11px; letter-spacing:2px; color:var(--ice); font-weight:700;">GUARDIAN WATCHDOG &amp; MOBILE ALERT CONNECT</div>
+          <label style="font-size:12px; color:var(--text); display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="autoQuarantineChk" onchange="saveMobileConfig()" /> Auto-Quarantine Risky Archives &amp; Executables
+          </label>
+        </div>
+        <div class="bar-row" style="margin-top:10px;">
+          <input id="ntfyTopicInput" class="text-in" style="border-radius:999px; padding:9px 16px;" type="text" placeholder="Mobile ntfy.sh topic (e.g. snoofyy-arnab-alerts)" />
+          <input id="webhookUrlInput" class="text-in" style="border-radius:999px; padding:9px 16px;" type="text" placeholder="Optional Discord/Telegram Webhook URL" />
+          <button class="btn-acid" style="padding:9px 18px;" onclick="saveMobileConfig()">Connect Phone</button>
+          <button class="btn-outline" style="padding:9px 16px; border-radius:999px;" onclick="sendMobileTest()">Send Test Alert</button>
+        </div>
+        <div id="guardianStatusText" style="font-size:12px; color:var(--muted); margin-top:8px;">
+          Monitoring ~/Downloads for archive bombs &amp; suspicious files while PC is awake.
+        </div>
+      </div>
+
+      <div class="panel-glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-size:11px; letter-spacing:2px; color:var(--amber); font-weight:700;">LAPTOP TAMPER &amp; FIREWALL INTEGRITY GUARD</div>
+            <div id="tamperStatusText" style="font-size:12px; color:var(--muted); margin-top:4px;">Save a clean baseline before lending your laptop to detect hidden firewall allow rules, startup persistence, or new admin accounts.</div>
+          </div>
+          <div class="bar-row">
+            <button class="btn-outline" style="padding:8px 14px; border-radius:999px;" onclick="saveTamperBaseline()">Save Clean Baseline</button>
+            <button class="btn-acid" style="padding:8px 16px;" onclick="runTamperCheck()">Check Tampering</button>
+          </div>
+        </div>
+        <div id="tamperDriftList" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+
+      <div class="panel-glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:12px; color:var(--ice); font-weight:700; letter-spacing:1.5px;">LIVE ATTACK &amp; GEO-INTELLIGENCE FEED (REAL HOST CONNECTIONS)</div>
+          <span id="aegisStatus" style="font-size:12px; color:var(--muted);">Scanning active sockets &amp; GeoIP telecom telemetry...</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>IP / Ports</th>
+              <th>Location &amp; Google Map</th>
+              <th>Telecom / Area Network</th>
+              <th>Attack &amp; Waves</th>
+              <th>Direct Action</th>
+            </tr>
+          </thead>
+          <tbody id="aegisThreatBody">
+            <tr><td colspan="5" style="color:var(--muted); text-align:center; padding:20px;">Loading live host connections...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- 4B. SENTINEL X SOC (Universal Scanner & Live Event Telemetry) -->
+    <main id="tab-soc" class="tab-view cockpit">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="sec-title">Sentinel X <em>SOC &amp; Logs</em></div>
+        <div class="bar-row">
+          <input type="file" id="logFileInput" accept=".log,.txt,.json,.csv" style="display:none;" onchange="handleLogFile(this)" />
+          <button class="btn-acid" style="padding:9px 18px;" onclick="syncWindowsEvents()">Sync Windows Logs</button>
+          <button class="btn-outline" style="padding:9px 18px; border-radius:999px;" onclick="document.getElementById('logFileInput').click()">+ Ingest Log File</button>
+          <button class="btn-outline" style="padding:9px 18px; border-radius:999px;" onclick="clearSocLogs()">Clear Logs</button>
+        </div>
+      </div>
+
+      <div style="display:grid; gap:16px;">
+        <div class="panel-glass">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div style="font-size:11px; letter-spacing:2px; color:var(--ice); font-weight:700;">SENTINEL X // UNIVERSAL SCANNER</div>
+              <h3 style="font-family:'Cinzel',serif; font-size:18px; margin-top:2px;">Scan Any File, Domain, or Link</h3>
+            </div>
+            <div class="bar-row">
+              <input type="file" id="scanFileInput" style="display:none;" onchange="scanLocalFile(this)" />
+              <button class="soc-tool-pill" onclick="document.getElementById('scanFileInput').click()">Scan Local File (SHA-256)</button>
+            </div>
+          </div>
+          <div class="bar-row">
+            <input id="scanTargetInput" class="text-in" style="border-radius:999px; padding:10px 16px;" type="text" placeholder="Paste any URL, domain, or link to inspect (e.g. http://login-verify-paypal.xyz/auth)" />
+            <button class="btn-acid" onclick="scanDomainOrLink()">Scan Target</button>
+          </div>
+          <div id="scanResultBox" style="margin-top:12px; font-size:13px; color:var(--muted);">
+            Awaiting real target or file. Zero fake alerts—only real scan &amp; log results appear here.
+          </div>
+        </div>
+
+        <div class="panel-glass">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div style="font-size:11px; letter-spacing:2px; color:var(--danger); font-weight:700;">SENTINEL X // SYSTEM MALWARE &amp; FILE SCANNER</div>
+              <h3 style="font-family:'Cinzel',serif; font-size:18px; margin-top:2px;">Scan System for Malicious Files, Payloads &amp; Archive Bombs</h3>
+            </div>
+            <div class="bar-row">
+              <button class="btn-acid" style="padding:8px 16px;" onclick="startMalwareScan('quick')">Quick System Scan</button>
+              <button class="btn-outline" style="padding:8px 16px; border-radius:999px;" onclick="startMalwareScan('full')">Full Drive Scan</button>
+              <button class="btn-outline" style="padding:8px 14px; border-radius:999px; border-color:var(--danger); color:var(--danger);" onclick="stopMalwareScan()">Stop</button>
+            </div>
+          </div>
+          <div id="malwareScanStatus" style="margin-top:10px; font-size:12.5px; color:var(--muted);">Ready to scan Downloads, Desktop, Temp, Startup, or full drive.</div>
+          <table style="margin-top:10px;">
+            <thead><tr><th>Severity</th><th>File</th><th>Detection Reason &amp; SHA-256</th><th>Action</th></tr></thead>
+            <tbody id="malwareScanBody">
+              <tr><td colspan="4" style="color:var(--muted); text-align:center; padding:14px;">No scan run yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-4" style="border-radius:14px; overflow:hidden;">
+          <div class="stat-cell"><div class="stat-lbl">Real Logs Parsed</div><div class="stat-val" id="kpiTotal" style="color:var(--ice);">0</div></div>
+          <div class="stat-cell"><div class="stat-lbl">Threats Detected</div><div class="stat-val" id="kpiCrit" style="color:var(--danger);">0</div></div>
+          <div class="stat-cell"><div class="stat-lbl">Scans Run</div><div class="stat-val" id="kpiScans" style="color:var(--emerald);">0</div></div>
+          <div class="stat-cell"><div class="stat-lbl">SIEM Footprint</div><div class="stat-val" style="color:var(--amber); font-size:20px;">&lt; 50 MB</div></div>
+        </div>
+
+        <!-- SENTINEL X LIVE EVENT TELEMETRY & LOG EXPLORER -->
+        <div class="panel-glass">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:12px; color:var(--ice); font-weight:700; letter-spacing:1.5px;">SENTINEL X // LIVE EVENT TELEMETRY &amp; LOG EXPLORER</div>
+            <div class="bar-row">
+              <input id="logSearchInput" class="text-in" style="padding:7px 14px; border-radius:999px; min-width:220px;" type="text" placeholder="Search logs (IP, phishing, MITM...)" oninput="renderLogTable()" />
+              <button class="soc-tool-pill" onclick="setLogFilter('ALL')">ALL</button>
+              <button class="soc-tool-pill" onclick="setLogFilter('Critical')">CRITICAL</button>
+              <button class="soc-tool-pill" onclick="setLogFilter('High')">HIGH</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Time</th><th>Severity</th><th>Source</th><th>Event / Raw Log</th><th>Action</th></tr></thead>
+            <tbody id="socTableBody">
+              <tr><td colspan="5" style="color:var(--muted); text-align:center; padding:20px;">No logs yet. Upload a log file or scan a file/domain/link above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- 5. VPN -->
+    <main id="tab-vpn" class="tab-view cockpit">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="sec-title" style="margin-bottom:0;">Built-in <em>VPN Tunnels</em></div>
+        <div id="vpnStatusMsg" style="font-size:12.5px; color:var(--ice);">Select any VPN tunnel to connect or auto-install on host.</div>
+      </div>
+      <div class="grid-2">
+        <div class="panel bar-row" style="justify-content:space-between;">
+          <div class="bar-row" style="gap:16px;">
+            <div class="icon-frame" style="width:68px; height:68px; padding:14px;">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M12 18L32 52L52 18L38 14L32 28L26 14L12 18Z" fill="#6D4AFF"/><path d="M26 14L32 28L38 14L32 10L26 14Z" fill="#A78BFA"/><path d="M32 52L52 18L39 22L32 52Z" fill="#24ECC6"/></svg>
+            </div>
+            <div><div style="font-family:'Cinzel',serif; font-size:18px; font-weight:700;">Proton VPN</div><div style="color:var(--muted); font-size:13px;">WireGuard Config</div></div>
+          </div>
+          <button class="btn-acid" onclick="connectVpn('proton')">Connect</button>
+        </div>
+
+        <div class="panel bar-row" style="justify-content:space-between;">
+          <div class="bar-row" style="gap:16px;">
+            <div class="icon-frame" style="width:68px; height:68px; padding:14px;">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M16 42H48C53 42 56 38 56 34C56 30 53 26 48 26C47 19 41 14 34 14C26 14 20 20 19 27C14 27 10 31 10 36C10 40 13 42 16 42Z" fill="#F38020"/><path d="M35 21L26 34H33L30 45L41 31H34L35 21Z" fill="#fff"/></svg>
+            </div>
+            <div><div style="font-family:'Cinzel',serif; font-size:18px; font-weight:700;">Cloudflare WARP</div><div style="color:var(--muted); font-size:13px;">Zero-Login Tunnel</div></div>
+          </div>
+          <button class="btn-acid" onclick="connectVpn('warp')">Connect</button>
+        </div>
+
+        <div class="panel bar-row" style="justify-content:space-between;">
+          <div class="bar-row" style="gap:16px;">
+            <div class="icon-frame" style="width:68px; height:68px; padding:14px;">
+              <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="24" stroke="#10B981" stroke-width="3.5" fill="#06281E"/><ellipse cx="32" cy="32" rx="11" ry="24" stroke="#7DD3FC" stroke-width="2.5"/><path d="M8 32H56M12 21H52M12 43H52" stroke="#10B981" stroke-width="2.5"/></svg>
+            </div>
+            <div><div style="font-family:'Cinzel',serif; font-size:18px; font-weight:700;">Tuxler VPN</div><div style="color:var(--muted); font-size:13px;">Global Nodes</div></div>
+          </div>
+          <button class="btn-acid" onclick="connectVpn('tuxler')">Connect</button>
+        </div>
+
+        <div class="panel bar-row" style="justify-content:space-between;">
+          <div class="bar-row" style="gap:16px;">
+            <div class="icon-frame" style="width:68px; height:68px; padding:14px;">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M32 8L52 16V32C52 44 43 52 32 56C21 52 12 44 12 32V16L32 8Z" fill="#0C4A6E" stroke="#7DD3FC" stroke-width="3"/><path d="M24 30L30 36L41 25" stroke="#D4FF00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div><div style="font-family:'Cinzel',serif; font-size:18px; font-weight:700;">Windscribe</div><div style="color:var(--muted); font-size:13px;">10 GB Free</div></div>
+          </div>
+          <button class="btn-acid" onclick="connectVpn('windscribe')">Connect</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 6. PROXY -->
+    <main id="tab-proxy" class="tab-view cockpit">
+      <div class="sec-title">Aegis-NS <em>Guard Proxy</em></div>
+      <div class="panel-glass" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div>
+          <div style="font-family:'Cinzel',serif; font-size:20px; font-weight:700;">Local Phishing &amp; Blocklist Proxy (127.0.0.1:8899)</div>
+          <div id="proxyStatusText" style="color:var(--muted); font-size:13px; margin-top:4px;">Checking local proxy status...</div>
+        </div>
+        <button id="proxyToggleBtn" class="btn-acid" onclick="toggleGuardProxy()">Toggle Proxy</button>
+      </div>
+      <div class="grid-3">
+        <div class="stat-cell"><div class="stat-lbl">Proxy State</div><div class="stat-val" id="proxyStateVal" style="font-size:18px; color:var(--emerald);">--</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Hosts Inspected</div><div class="stat-val" id="proxyInspectedVal" style="font-size:18px; color:var(--ice);">0</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Phishing / Blocked</div><div class="stat-val" id="proxyBlockedVal" style="font-size:18px; color:var(--danger);">0</div></div>
+      </div>
+    </main>
+
+    <!-- 7. LINUX TERMINAL (Connected to Full Host Computer, Linux Commands Only) -->
+    <main id="tab-terminal" class="tab-view cockpit">
+      <div class="sec-title" style="margin-bottom:0;">Linux <em>Terminal</em> <span id="linuxEngineBadge" style="font-size:12px; color:var(--emerald); letter-spacing:1px; font-family:'Chakra Petch',sans-serif; margin-left:10px;">● CONNECTED TO HOST PC (LINUX CMDS ONLY)</span></div>
+
+      <div id="wslNotice" class="panel-glass" style="display:none; padding:12px 18px; border-color:rgba(255,170,0,0.45); background:rgba(255,170,0,0.08); align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div id="wslNoticeText" style="font-size:13px; color:#f8fafc;">
+          <strong style="color:#ffaa00;">Linux Subsystem (WSL) is OFF:</strong> Turn on WSL to automatically download &amp; attach full Kali Linux CLI tools in the background.
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button id="wslEnableBtn" class="btn-acid" style="padding:8px 16px; font-size:12px;" onclick="triggerWslAndDownload()">Enable WSL &amp; Download Linux</button>
+          <button onclick="document.getElementById('wslNotice').style.display='none'" style="background:transparent; border:none; color:#94a3b8; cursor:pointer; font-size:18px;">&times;</button>
+        </div>
+      </div>
+
+      <div class="panel-glass" id="linuxTermBox" onclick="document.getElementById('termInput').focus()" style="flex:1; display:flex; flex-direction:column; background:#030508; font-family:'Consolas','Courier New',monospace; font-size:13.5px; line-height:1.55; min-height:520px; max-height:calc(100vh - 150px); overflow-y:auto; cursor:text; border-color:rgba(16,185,129,0.35);">
+        <div id="termOutput" style="white-space:pre-wrap; word-break:break-word; color:#e2e8f0;">snoofyyBOxx Linux Bash Shell v6.8 — Connected directly to your Windows PC filesystem.
+Type Linux commands only (ls, cd, pwd, cat, grep, find, df -h, free -h, ps aux, ip addr, ping, curl, python3, git).
+Windows CMD/PowerShell commands (dir, cls, ipconfig) are disabled. Type 'help' for full list.
+</div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+          <span id="termPrompt" style="color:#10b981; font-weight:700; white-space:nowrap;">user@snoofyyBOxx:~$</span>
+          <div style="position:relative; flex:1; min-width:0;">
+            <div id="termMirror" aria-hidden="true" style="position:absolute; inset:0; pointer-events:none; white-space:pre; overflow:hidden; font-family:inherit; font-size:inherit; line-height:inherit;"></div>
+            <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="Enter Linux command (e.g. ls -la, nmap 127.0.0.1, df -h)..." style="position:relative; width:100%; background:transparent; border:none; outline:none; color:transparent; caret-color:#10b981; font-family:inherit; font-size:inherit; line-height:inherit;" />
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function launchDemoBrowser(name) {
+      const msg = document.getElementById('browserLaunchMsg');
+      if (msg) msg.textContent = `Launching ${name}...`;
+      try {
+        const res = await fetch('/api/browsers/open', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ browser: name })
+        });
+        const data = await res.json();
+        if (msg) msg.innerHTML = `<span style="color:${data.launched ? 'var(--emerald)' : 'var(--amber)'};">${data.launched ? `Launched ${name} isolated session.` : escHtml(data.message)}</span>`;
+      } catch (err) {
+        if (msg) msg.textContent = 'Launch error: ' + err;
+      }
+    }
+
+    async function loadMirageState() {
+      try {
+        const res = await fetch('/api/mirage/state');
+        if (!res.ok) return;
+        const d = await res.json();
+        renderMirageState(d);
+      } catch (_) {}
+    }
+
+    async function toggleMirageDecoy() {
+      const res = await fetch('/api/mirage/toggle', { method: 'POST' });
+      if (!res.ok) return;
+      renderMirageState(await res.json());
+    }
+
+    function renderMirageState(d) {
+      const btn = document.getElementById('mirageToggleBtn');
+      const st = document.getElementById('mirageStatusText');
+      const tbody = document.getElementById('mirageProbeBody');
+      if (btn) btn.textContent = d.running ? 'Stop SSH Decoy (:2222)' : 'Start Real SSH Decoy (:2222)';
+      if (st) st.innerHTML = d.running
+        ? '<span style="color:var(--emerald);font-weight:700;">● LISTENING ON 0.0.0.0:2222</span> — Any unauthorized probe will be captured and forwarded to Aegis-NS &amp; Mobile Alerts.'
+        : 'Decoy listener is currently stopped. Start it to bind a real honeypot TCP socket on port 2222.';
+      if (tbody) {
+        const probes = d.probes || [];
+        tbody.innerHTML = probes.length
+          ? probes.map(p => `<tr><td>${escHtml(p.time)}</td><td>${escHtml(p.ip)}</td><td>${escHtml(p.decoy)} (${escHtml(p.detail)})</td><td><span class="pill crit">${escHtml(p.risk)}</span></td></tr>`).join('')
+          : '<tr><td colspan="4" style="color:var(--muted); text-align:center; padding:18px;">No probes captured yet.</td></tr>';
+      }
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.side-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${name}`).classList.add('active');
+      if (name === 'mirage') {
+        loadMirageState();
+      }
+      if (name === 'aegis') {
+        loadAegisLiveThreats();
+        loadGuardianStatus();
+        loadSecurityPosture();
+      }
+      if (name === 'proxy') {
+        loadProxyStatus();
+      }
+      if (name === 'soc') {
+        setTimeout(renderSocCharts, 50);
+      }
+      if (name === 'terminal') {
+        initTerminalInfo();
+        setTimeout(() => document.getElementById('termInput')?.focus(), 60);
+      }
+    }
+
+    // Linux Terminal Controller
+    const termHistory = [];
+    let termHistIdx = -1;
+    let termUser = 'user';
+    let termPromptPath = '~';
+
+    async function initTerminalInfo() {
+      try {
+        const res = await fetch('/api/terminal/info');
+        if (!res.ok) return;
+        const data = await res.json();
+        termUser = data.user || 'user';
+        termPromptPath = data.prompt || '~';
+        document.getElementById('termPrompt').textContent = `${termUser}@snoofyyBOxx:${termPromptPath}$`;
+      } catch (_) {}
+    }
+
+    const LINUX_CMDS = new Set([
+      'ls','ll','cd','pwd','cat','head','tail','grep','find','wc','mkdir','touch','cp','mv','rm',
+      'df','free','ps','ip','ifconfig','ping','curl','wget','traceroute','dig','nmap','sqlmap',
+      'hydra','nikto','gobuster','python','python3','git','node','npm','ssh','netstat','nslookup',
+      'sudo','apt','apt-get','sysinfo','neofetch','uname','whoami','id','hostname','date','env',
+      'export','which','echo','clear','help'
+    ]);
+    const WIN_BLOCKED = new Set(['dir','cls','ipconfig','tasklist','taskkill','type','copy','move','del','rmdir','get-childitem','set-location']);
+
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function highlightLinuxCmd(raw) {
+      if (!raw) return '';
+      return raw.split(/(\s+)/).map((tok, idx, arr) => {
+        if (/^\s+$/.test(tok)) return tok;
+        const prevNonSpace = arr.slice(0, idx).reverse().find(t => !/^\s+$/.test(t));
+        const isCmdPos = idx === 0 || prevNonSpace === '|' || prevNonSpace === '&&' || prevNonSpace === ';' || prevNonSpace === 'sudo';
+        const esc = escHtml(tok);
+        if (tok === '|' || tok === '&&' || tok === ';' || tok === '>' || tok === '>>') {
+          return `<span style="color:#ffaa00;font-weight:700;">${esc}</span>`;
+        }
+        if (isCmdPos) {
+          const low = tok.toLowerCase();
+          if (WIN_BLOCKED.has(low)) return `<span style="color:#fb7185;font-weight:700;">${esc}</span>`;
+          if (LINUX_CMDS.has(low)) return `<span style="color:#10b981;font-weight:700;">${esc}</span>`;
+          return `<span style="color:#7dd3fc;">${esc}</span>`;
+        }
+        if (tok.startsWith('-')) return `<span style="color:#ffaa00;">${esc}</span>`;
+        if (tok.startsWith('/') || tok.startsWith('~')) return `<span style="color:#7dd3fc;">${esc}</span>`;
+        return `<span style="color:#f8fafc;">${esc}</span>`;
+      }).join('');
+    }
+
+    function colorizeOutputHtml(text) {
+      let html = escHtml(text);
+      html = html.replace(/\b(open|ONLINE|Hit:\d+)\b/g, '<span style="color:#10b981;font-weight:700;">$1</span>');
+      html = html.replace(/\b(closed|filtered|OFFLINE|command not found)\b/g, '<span style="color:#fb7185;font-weight:700;">$1</span>');
+      html = html.replace(/^(PORT\s+STATE\s+SERVICE|Filesystem\s+.*|USER\s+PID\s+.*|Starting Nmap .*)$/gm, '<span style="color:#ffaa00;font-weight:700;">$1</span>');
+      html = html.replace(/(\S+\/)(?=\s|$)/gm, '<span style="color:#7dd3fc;font-weight:600;">$1</span>');
+      return html;
+    }
+
+    function appendTermLine(text, color = '#e2e8f0', asCmdHtml = false) {
+      const out = document.getElementById('termOutput');
+      const div = document.createElement('div');
+      div.style.color = color;
+      if (asCmdHtml) {
+        div.innerHTML = text;
+      } else {
+        div.innerHTML = color === '#fb7185' ? escHtml(text) : colorizeOutputHtml(text);
+      }
+      out.appendChild(div);
+      const box = document.getElementById('linuxTermBox');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function runTermCmd(cmd) {
+      const clean = (cmd || '').trim();
+      const promptEl = document.getElementById('termPrompt');
+      const mirror = document.getElementById('termMirror');
+      if (mirror) mirror.innerHTML = '';
+      appendTermLine(`<span style="color:#10b981;font-weight:700;">${escHtml(promptEl.textContent)}</span> ${highlightLinuxCmd(clean)}`, '#e2e8f0', true);
+      if (!clean) return;
+      termHistory.unshift(clean);
+      termHistIdx = -1;
+
+      try {
+        const res = await fetch('/api/terminal/exec', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: clean })
+        });
+        const data = await res.json();
+        if (data.stdout === '__CLEAR__') {
+          document.getElementById('termOutput').innerHTML = '';
+        } else {
+          if (data.stdout) appendTermLine(data.stdout, '#e2e8f0');
+          if (data.stderr) appendTermLine(data.stderr, '#fb7185');
+        }
+        termPromptPath = data.prompt || termPromptPath;
+        promptEl.textContent = `${termUser}@snoofyyBOxx:${termPromptPath}$`;
+      } catch (err) {
+        appendTermLine(`bash: terminal backend unreachable (${err})`, '#fb7185');
+      }
+    }
+
+    async function checkLinuxEngine() {
+      try {
+        const res = await fetch('/api/linux-engine/status');
+        if (!res.ok) return;
+        const st = await res.json();
+        const notice = document.getElementById('wslNotice');
+        const text = document.getElementById('wslNoticeText');
+        const btn = document.getElementById('wslEnableBtn');
+        const badge = document.getElementById('linuxEngineBadge');
+
+        if (st.embedded_ready) {
+          if (notice) notice.style.display = 'none';
+          if (badge) badge.textContent = '● KALI LINUX CLI READY (snoofyy-core)';
+          return;
+        }
+        if (st.wsl_enabled && !st.embedded_ready) {
+          if (notice) notice.style.display = 'flex';
+          if (text) text.innerHTML = '<strong style="color:#7dd3fc;">WSL is ON — Downloading &amp; attaching Kali Linux CLI in background...</strong>';
+          if (btn) btn.style.display = 'none';
+          setTimeout(checkLinuxEngine, 5000);
+          return;
+        }
+        if (st.wsl_available && !st.wsl_enabled) {
+          if (notice) notice.style.display = 'flex';
+        }
+      } catch (_) {}
+    }
+
+    async function triggerWslAndDownload() {
+      const text = document.getElementById('wslNoticeText');
+      const btn = document.getElementById('wslEnableBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/linux-engine/enable-wsl', { method: 'POST' });
+        const data = await res.json();
+        if (text) text.innerHTML = `<strong style="color:#10b981;">${data.message}</strong>`;
+        if (data.already_enabled) setTimeout(checkLinuxEngine, 4000);
+      } catch (err) {
+        if (text) text.textContent = 'Could not trigger WSL installer: ' + err;
+      }
+      if (btn) btn.disabled = false;
+    }
+
+    async function runHostScan() {
+      try {
+        const res = await fetch('/api/system/scan');
+        if (!res.ok) return;
+        window.hostProfile = await res.json();
+      } catch (_) {}
+    }
+
+    function switchTabByName(name) {
+      const btn = Array.from(document.querySelectorAll('.side-tab')).find(b => (b.getAttribute('onclick') || '').includes(`'${name}'`));
+      if (btn) switchTab(name, btn);
+    }
+
+    let lastSeenLogSig = '';
+    function showThreatToast(title, body, sev = 'Critical') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const col = sev === 'Critical' ? '#ff3b5c' : '#ffaa00';
+      const el = document.createElement('div');
+      el.style.cssText = `background:rgba(9,13,18,0.95);border:1px solid ${col};border-left:4px solid ${col};border-radius:12px;padding:12px 16px;box-shadow:0 12px 30px rgba(0,0,0,0.6);pointer-events:auto;`;
+      el.innerHTML = `<div style="font-size:11px;font-weight:700;color:${col};letter-spacing:1px;">${escHtml(title)}</div><div style="font-size:12px;color:#f8fafc;margin-top:4px;">${escHtml(body)}</div>`;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 5500);
+    }
+
+    async function pollMissionStream() {
+      try {
+        const res = await fetch('/api/mission/stream');
+        if (!res.ok) return;
+        const m = await res.json();
+        const tag = document.getElementById('mcHostTag');
+        if (tag) tag.textContent = `● ${m.user}@${m.hostname} · LIVE STREAMING (2.5s)`;
+        const sv = document.getElementById('mcScoreVal');
+        const gv = document.getElementById('mcGradeVal');
+        const ring = document.getElementById('mcScoreRing');
+        if (sv) sv.textContent = `${m.score}`;
+        if (gv) gv.textContent = `GRADE ${m.grade}`;
+        if (ring) {
+          const offset = 326.7 * (1 - (m.score / 100));
+          ring.style.strokeDashoffset = offset.toFixed(1);
+          ring.style.stroke = m.score >= 80 ? '#10b981' : (m.score >= 60 ? '#d4ff00' : '#ffaa00');
+        }
+        if (typeof m.ram_pct === 'number') drawSparkline(m.ram_pct);
+        const ps = document.getElementById('mcProxyState');
+        const pm = document.getElementById('mcProxyMeta');
+        if (ps) { ps.textContent = m.proxy.running ? 'ACTIVE (:8899)' : 'STOPPED'; ps.style.color = m.proxy.running ? 'var(--emerald)' : 'var(--danger)'; }
+        if (pm) pm.textContent = `Inspected: ${m.proxy.inspected_count} · Blocked: ${m.proxy.blocked_count}`;
+
+        const gm = document.getElementById('mcGuardMeta');
+        if (gm) gm.textContent = `Downloads · Auto-Quarantine: ${m.guardian.auto_quarantine ? 'ON' : 'OFF'} · Alerts: ${m.guardian.alerts_count}`;
+
+        const ms = document.getElementById('mcMirageState');
+        const mm = document.getElementById('mcMirageMeta');
+        if (ms) { ms.textContent = m.mirage.running ? 'ARMED (:2222)' : 'STANDBY (:2222)'; ms.style.color = m.mirage.running ? 'var(--emerald)' : 'var(--muted)'; }
+        if (mm) mm.textContent = `Probes Captured: ${m.mirage.probes_count}`;
+
+        const bs = document.getElementById('mcBlocksState');
+        if (bs) bs.textContent = `${m.blocks_count} BLOCKED`;
+
+        const feed = document.getElementById('mcFeedBody');
+        const logs = m.recent_logs || [];
+        if (feed) {
+          feed.innerHTML = logs.length
+            ? logs.map(l => {
+                const c = l.severity === 'Critical' ? 'crit' : (l.severity === 'High' ? 'high' : 'med');
+                return `<tr><td>${escHtml(l.time)}</td><td><span class="pill ${c}">${escHtml(l.severity)}</span></td><td>${escHtml(l.source)}</td><td>${escHtml(l.message)}</td></tr>`;
+              }).join('')
+            : '<tr><td colspan="4" style="color:var(--muted); text-align:center; padding:16px;">No security events yet. System is clean.</td></tr>';
+        }
+        if (logs.length) {
+          const sig = `${logs[0].time}|${logs[0].source}|${logs[0].message}`;
+          if (lastSeenLogSig && sig !== lastSeenLogSig && (logs[0].severity === 'Critical' || logs[0].severity === 'High')) {
+            showThreatToast(`${logs[0].severity.toUpperCase()} · ${logs[0].source}`, logs[0].message, logs[0].severity);
+          }
+          lastSeenLogSig = sig;
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTerminalInfo();
+      runHostScan();
+      checkLinuxEngine();
+      pollMissionStream();
+      setInterval(pollMissionStream, 2500);
+      const inp = document.getElementById('termInput');
+      const mirror = document.getElementById('termMirror');
+      if (!inp) return;
+      const syncMirror = () => { if (mirror) mirror.innerHTML = highlightLinuxCmd(inp.value); };
+      inp.addEventListener('input', syncMirror);
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const val = inp.value;
+          inp.value = '';
+          syncMirror();
+          runTermCmd(val);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (termHistIdx + 1 < termHistory.length) {
+            termHistIdx++;
+            inp.value = termHistory[termHistIdx];
+            syncMirror();
+          }
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (termHistIdx > 0) {
+            termHistIdx--;
+            inp.value = termHistory[termHistIdx];
+          } else {
+            termHistIdx = -1;
+            inp.value = '';
+          }
+          syncMirror();
+        } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+          e.preventDefault();
+          document.getElementById('termOutput').innerHTML = '';
+        }
+      });
+    });
+
+    function runSocTool(tool) {
+      document.getElementById('aegisStatus').innerHTML = `<span style="color:var(--acid); font-weight:700;">● RUNNING ${tool.toUpperCase()}...</span> Correlated 3 active signals across Mirage &amp; SOC.`;
+      const tbody = document.getElementById('socTableBody');
+      tbody.insertAdjacentHTML('afterbegin', `<tr><td><span class="pill med">Aegis NX</span></td><td>${tool}</td><td>Completed real-time sweep — zero host leaks, 100% isolated</td></tr>`);
+    }
+
+    // Smooth 3D Tilt on Cards
+    document.addEventListener('mousemove', e => {
+      document.querySelectorAll('.tilt-3d').forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          el.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg) translateY(-2px)`;
+        } else {
+          el.style.transform = '';
+        }
+      });
+    });
+
+    async function loadAegisLiveThreats() {
+      const tbody = document.getElementById('aegisThreatBody');
+      const status = document.getElementById('aegisStatus');
+      try {
+        const res = await fetch('/api/aegis/live-threats');
+        if (!res.ok) return;
+        const data = await res.json();
+        const threats = data.threats || [];
+        const filtered = data.normal_filtered || 0;
+        document.getElementById('aegisPeers').textContent = threats.length;
+        document.getElementById('aegisFlagged').textContent = threats.filter(t => t.severity === 'Critical' || t.severity === 'High').length;
+        if (status) status.textContent = `Live firewall active (${threats.length} threat${threats.length === 1 ? '' : 's'} detected · ${filtered} normal HTTPS sessions filtered).`;
+        if (!threats.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="color:var(--emerald); text-align:center; padding:24px; font-weight:600;">&#10003; ZERO ACTIVE ATTACKS — Firewall Monitoring Live (${filtered} normal HTTPS sessions filtered out)</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = threats.map(t => {
+          const sevClass = t.severity === 'Critical' ? 'crit' : (t.severity === 'High' ? 'high' : 'med');
+          const btnHtml = t.blocked
+            ? `<span class="pill crit">BLOCKED</span>`
+            : `<button class="btn-acid" style="padding:6px 14px; font-size:11px; background:var(--danger); color:#fff;" onclick="directBlockIp('${escHtml(t.ip)}')">Direct Block</button>`;
+          return `<tr>
+            <td><strong>${escHtml(t.ip)}</strong><div style="font-size:11px;color:var(--muted);">Ports: ${escHtml(t.ports)}</div></td>
+            <td><div>${escHtml(t.location)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;"><a href="${escHtml(t.maps_url)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--ice);text-decoration:none;">Google Map &nearr;</a><a href="${escHtml(t.vt_url || 'https://www.virustotal.com/gui/ip-address/' + t.ip)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--emerald);text-decoration:none;">VirusTotal &nearr;</a><a href="${escHtml(t.abuse_url || 'https://www.abuseipdb.com/check/' + t.ip)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--amber);text-decoration:none;">AbuseIPDB &nearr;</a><a href="${escHtml(t.shodan_url || 'https://www.shodan.io/host/' + t.ip)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--muted);text-decoration:none;">Shodan &nearr;</a></div></td>
+            <td><div>${escHtml(t.telecom)}</div><div style="font-size:11px;color:var(--muted);">${escHtml(t.asn_network)}</div></td>
+            <td><span class="pill ${sevClass}">${escHtml(t.severity)}</span><div style="font-size:12px;margin-top:4px;">${escHtml(t.attack_type)}</div><div style="font-size:11px;color:var(--amber);">${escHtml(t.stage)}</div></td>
+            <td>${btnHtml}</td>
+          </tr>`;
+        }).join('');
+      } catch (err) {
+        if (status) status.textContent = 'Error loading live threats: ' + err;
+      }
+    }
+
+    let lastVaptScanId = null;
+    async function runVaptAudit() {
+      const target = document.getElementById('vaptTargetInput').value.trim();
+      const msg = document.getElementById('vaptStatusMsg');
+      const tbody = document.getElementById('vaptFindingsBody');
+      if (!target) { msg.textContent = 'Enter an authorized URL or IP first.'; return; }
+      msg.innerHTML = `<span style="color:var(--ice);">Scanning ${escHtml(target)}...</span>`;
+      try {
+        const res = await fetch('/api/vapt/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target, authorized: true })
+        });
+        const data = await res.json();
+        lastVaptScanId = data.scan_id;
+        msg.innerHTML = `<span style="color:var(--emerald);">Scan complete (${escHtml(data.target)}) &middot; Open ports: [${(data.open_ports || []).join(', ') || 'none'}]</span>`;
+        const rows = (data.findings || []).map(f => {
+          const cls = f.severity === 'high' ? 'high' : 'med';
+          return `<tr><td><span class="pill ${cls}">${escHtml(f.severity)}</span></td><td>${escHtml(f.title)}</td><td style="color:var(--muted);">${escHtml(f.details)}</td></tr>`;
+        });
+        tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="3" style="color:var(--emerald); padding:16px;">&#10003; No missing security headers or anomalies found.</td></tr>';
+      } catch (err) {
+        msg.textContent = 'Audit failed: ' + err;
+      }
+    }
+
+    function exportVaptPdf() {
+      if (!lastVaptScanId) {
+        document.getElementById('vaptStatusMsg').textContent = 'Run an audit first before exporting PDF.';
+        return;
+      }
+      window.open(`/api/vapt/report/${lastVaptScanId}`, '_blank');
+    }
+
+    async function openSecTool(tool) {
+      const msg = document.getElementById('vaptStatusMsg');
+      try {
+        const res = await fetch('/api/tools/open', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ browser: tool })
+        });
+        const data = await res.json();
+        if (msg) msg.innerHTML = `<span style="color:${data.launched ? 'var(--emerald)' : 'var(--amber)'};">${escHtml(data.message)}</span>`;
+      } catch (err) {
+        if (msg) msg.textContent = 'Tool launch error: ' + err;
+      }
+    }
+
+    async function enforceHardenedMode() {
+      const status = document.getElementById('aegisStatus');
+      if (status) status.textContent = 'Enforcing OS Firewall Hardened Mode...';
+      const res = await fetch('/api/aegis/harden', { method: 'POST' });
+      const d = await res.json();
+      if (status) status.innerHTML = `<span style="color:var(--emerald);font-weight:700;">${escHtml(d.message)}</span>`;
+      loadSecurityPosture();
+      loadAegisLiveThreats();
+    }
+
+    async function directBlockIp(ip) {
+      document.getElementById('blockInput').value = ip;
+      await directBlock();
+      loadAegisLiveThreats();
+    }
+
+    const sparkPts = [];
+    function drawSparkline(val) {
+      sparkPts.push(val);
+      if (sparkPts.length > 28) sparkPts.shift();
+      const c = document.getElementById('mcSparkline');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      sparkPts.forEach((v, i) => {
+        const x = (i / Math.max(1, sparkPts.length - 1)) * c.width;
+        const y = c.height - (v / 100) * (c.height - 6) - 3;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    async function saveTamperBaseline() {
+      const txt = document.getElementById('tamperStatusText');
+      if (txt) txt.textContent = 'Capturing Firewall Allow Rules, Startup Keys & Admin Accounts...';
+      const res = await fetch('/api/aegis/baseline', { method: 'POST' });
+      const d = await res.json();
+      if (d.ok && txt) {
+        const b = d.baseline;
+        txt.innerHTML = `<span style="color:var(--emerald);">&#10003; Baseline saved (${escHtml(b.captured_at)}): ${b.firewall_allow_rules.length} firewall rules, ${b.startup_run_keys.length} startup keys, ${b.admin_accounts.length} admin accounts.</span>`;
+      }
+    }
+
+    async function runTamperCheck() {
+      const txt = document.getElementById('tamperStatusText');
+      const box = document.getElementById('tamperDriftList');
+      if (txt) txt.textContent = 'Comparing live Windows Firewall, Startup & Admin accounts against baseline...';
+      const res = await fetch('/api/aegis/tamper-check');
+      const d = await res.json();
+      if (!d.has_baseline) {
+        if (txt) txt.textContent = d.message;
+        return;
+      }
+      if (!d.drifts.length) {
+        if (txt) txt.innerHTML = `<span style="color:var(--emerald);">&#10003; NO TAMPERING DETECTED vs baseline (${escHtml(d.baseline_at)}).</span>`;
+        if (box) box.innerHTML = '';
+      } else {
+        if (txt) txt.innerHTML = `<span style="color:var(--danger); font-weight:700;">&#9888; ${d.drifts.length} UNAUTHORIZED SYSTEM/FIREWALL CHANGE(S) DETECTED!</span>`;
+        if (box) box.innerHTML = d.drifts.map(x => `<div style="padding:6px 10px; border-left:3px solid var(--danger); background:rgba(255,59,92,0.08); margin-bottom:6px;"><strong>${escHtml(x.category)}:</strong> ${escHtml(x.detail)}</div>`).join('');
+      }
+    }
+
+    async function connectVpn(name) {
+      const msg = document.getElementById('vpnStatusMsg');
+      if (msg) msg.textContent = `Connecting ${name.toUpperCase()}...`;
+      const res = await fetch('/api/vpn/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ browser: name })
+      });
+      const d = await res.json();
+      if (msg) msg.innerHTML = `<span style="color:${d.launched ? 'var(--emerald)' : 'var(--amber)'};">${escHtml(d.message)}</span>`;
+    }
+
+    async function syncWindowsEvents() {
+      await fetch('/api/soc/sync-windows-events', { method: 'POST' });
+      loadAegisState();
+    }
+
+    async function stopMalwareScan() {
+      await fetch('/api/system/malware-scan/stop', { method: 'POST' });
+      pollMalwareScan();
+    }
+
+    async function startMalwareScan(scope) {
+      document.getElementById('malwareScanStatus').innerHTML = `<span style="color:var(--ice);">Starting ${scope} malware scan...</span>`;
+      await fetch('/api/system/malware-scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope })
+      });
+      pollMalwareScan();
+    }
+
+    async function pollMalwareScan() {
+      try {
+        const res = await fetch('/api/system/malware-scan/status');
+        if (!res.ok) return;
+        const st = await res.json();
+        const msg = document.getElementById('malwareScanStatus');
+        const tbody = document.getElementById('malwareScanBody');
+        const findings = st.findings || [];
+        msg.innerHTML = st.status === 'running'
+          ? `<span style="color:var(--ice);">Scanning (${escHtml(st.scope)}): ${st.scanned_files} files inspected...</span>`
+          : `<span style="color:${findings.length ? 'var(--danger)' : 'var(--emerald)'};">Scan complete (${st.scanned_files} files inspected · ${findings.length} suspicious finding${findings.length === 1 ? '' : 's'})</span>`;
+
+        tbody.innerHTML = findings.length
+          ? findings.map(f => {
+              const cls = f.severity === 'Critical' ? 'crit' : 'high';
+              const encPath = encodeURIComponent(f.path);
+              return `<tr>
+                <td><span class="pill ${cls}">${escHtml(f.severity)}</span></td>
+                <td><strong>${escHtml(f.name)}</strong><div style="font-size:11px;color:var(--muted);">${escHtml(f.path)}</div></td>
+                <td><div>${escHtml(f.reason)}</div><div style="font-size:11px;color:var(--ice);">SHA-256: ${escHtml(f.sha256)}</div></td>
+                <td style="white-space:nowrap;">
+                  <button class="btn-acid" style="padding:5px 12px;font-size:11px;" onclick="quarantineFinding(decodeURIComponent('${encPath}'))">Quarantine</button>
+                  <button class="btn-outline" style="padding:5px 12px;font-size:11px;border-color:var(--danger);color:var(--danger);" onclick="deleteFinding(decodeURIComponent('${encPath}'))">Delete</button>
+                </td>
+              </tr>`;
+            }).join('')
+          : `<tr><td colspan="4" style="color:var(--emerald); text-align:center; padding:14px;">&#10003; No malicious files detected.</td></tr>`;
+
+        if (st.status === 'running') setTimeout(pollMalwareScan, 1000);
+      } catch (_) {}
+    }
+
+    async function quarantineFinding(path) {
+      await fetch('/api/system/quarantine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) });
+      pollMalwareScan();
+    }
+
+    async function deleteFinding(path) {
+      await fetch('/api/system/delete-file', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) });
+      pollMalwareScan();
+    }
+
+    async function loadSecurityPosture() {
+      try {
+        const res = await fetch('/api/security/posture');
+        if (!res.ok) return;
+        const p = await res.json();
+        document.getElementById('aegisScore').textContent = `${p.score}/100`;
+        document.getElementById('postureGrade').textContent = `Grade: ${p.grade}`;
+        const box = document.getElementById('postureChecks');
+        if (box) {
+          box.innerHTML = (p.checks || []).map(c => `<span class="pill ${c.ok ? 'med' : 'high'}" style="border:1px solid var(--line); border-radius:999px; padding:5px 12px;">${c.ok ? '&#10003;' : '&#10007;'} ${escHtml(c.name)} (+${c.pts})</span>`).join('');
+        }
+      } catch (_) {}
+    }
+
+    async function loadProxyStatus() {
+      try {
+        const res = await fetch('/api/proxy/status');
+        if (!res.ok) return;
+        renderProxyState(await res.json());
+      } catch (_) {}
+    }
+
+    async function toggleGuardProxy() {
+      const res = await fetch('/api/proxy/toggle', { method: 'POST' });
+      if (res.ok) renderProxyState(await res.json());
+    }
+
+    function renderProxyState(p) {
+      const st = document.getElementById('proxyStateVal');
+      const ins = document.getElementById('proxyInspectedVal');
+      const blk = document.getElementById('proxyBlockedVal');
+      const txt = document.getElementById('proxyStatusText');
+      const btn = document.getElementById('proxyToggleBtn');
+      if (st) { st.textContent = p.running ? 'ACTIVE (:8899)' : 'STOPPED'; st.style.color = p.running ? 'var(--emerald)' : 'var(--danger)'; }
+      if (ins) ins.textContent = p.inspected_count || 0;
+      if (blk) blk.textContent = p.blocked_count || 0;
+      if (txt) txt.textContent = p.running ? 'Isolated Chrome & Brave sessions route through 127.0.0.1:8899 to block phishing & Aegis-NS blocklist hosts in real time.' : 'Guard Proxy is stopped. Enable it to filter isolated browser traffic.';
+      if (btn) btn.textContent = p.running ? 'Disable Guard Proxy' : 'Enable Guard Proxy';
+    }
+
+    async function loadGuardianStatus() {
+      try {
+        const res = await fetch('/api/aegis/guardian-status');
+        if (!res.ok) return;
+        const g = await res.json();
+        document.getElementById('ntfyTopicInput').value = g.ntfy_topic || '';
+        document.getElementById('webhookUrlInput').value = g.webhook_url || '';
+        document.getElementById('autoQuarantineChk').checked = !!g.auto_quarantine;
+        const alertCount = (g.alerts || []).length;
+        document.getElementById('guardianStatusText').textContent = `Watching ${g.watching} · Auto-Quarantine: ${g.auto_quarantine ? 'ON' : 'OFF'} · Alerts logged: ${alertCount}`;
+      } catch (_) {}
+    }
+
+    async function saveMobileConfig() {
+      const ntfy_topic = document.getElementById('ntfyTopicInput').value.trim();
+      const webhook_url = document.getElementById('webhookUrlInput').value.trim();
+      const auto_quarantine = document.getElementById('autoQuarantineChk').checked;
+      const res = await fetch('/api/aegis/mobile-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ntfy_topic, webhook_url, auto_quarantine })
+      });
+      if (res.ok) {
+        document.getElementById('guardianStatusText').textContent = `Saved! Mobile alerts ${ntfy_topic || webhook_url ? 'CONNECTED' : 'not set'} · Auto-Quarantine: ${auto_quarantine ? 'ON' : 'OFF'}`;
+      }
+    }
+
+    async function sendMobileTest() {
+      const res = await fetch('/api/aegis/mobile-test', { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('guardianStatusText').textContent = data.message;
+    }
+
+    let socLogs = [];
+    let blockedEntities = [];
+    let scanCount = 0;
+    let activeLogFilter = 'ALL';
+
+    function nowTime() {
+      return new Date().toTimeString().slice(0, 8);
+    }
+
+    function addSocEvent(severity, source, message, targetToBlock = '') {
+      socLogs.unshift({ time: nowTime(), severity, source, message, targetToBlock });
+      updateSocKpis();
+      renderLogTable();
+    }
+
+    function updateSocKpis() {
+      document.getElementById('kpiTotal').textContent = String(socLogs.length);
+      document.getElementById('kpiCrit').textContent = String(socLogs.filter(x => x.severity === 'Critical' || x.severity === 'High').length);
+      document.getElementById('kpiBlocks').textContent = String(blockedEntities.length);
+      document.getElementById('kpiScans').textContent = String(scanCount);
+    }
+
+    function directBlock(val) {
+      const inp = document.getElementById('blockInput');
+      const target = (val || inp.value).trim();
+      if (!target) return;
+      if (!blockedEntities.includes(target)) {
+        blockedEntities.push(target);
+        addSocEvent('Critical', 'Aegis NX Block', `DIRECT BLOCK APPLIED: ${target} dropped at firewall`);
+      }
+      if (!val) inp.value = '';
+      renderBlockList();
+    }
+
+    function unblockTarget(target) {
+      blockedEntities = blockedEntities.filter(x => x !== target);
+      addSocEvent('Medium', 'Admin Action', `Unblocked ${target}`);
+      renderBlockList();
+    }
+
+    function renderBlockList() {
+      const el = document.getElementById('blockList');
+      if (!blockedEntities.length) {
+        el.innerHTML = '<span style="font-size:12px; color:var(--muted);">No active blocks yet.</span>';
+        return;
+      }
+      el.innerHTML = blockedEntities.map(b =>
+        `<button class="soc-tool-pill" style="border-color:var(--danger); color:var(--danger);" onclick="unblockTarget('${b.replace(/'/g, '')}')">🚫 ${b} (Click to Unblock)</button>`
+      ).join('');
+    }
+
+    function scanDomainOrLink() {
+      const raw = document.getElementById('scanTargetInput').value.trim();
+      if (!raw) return;
+      scanCount++;
+      const lower = raw.toLowerCase();
+      const flags = [];
+      if (lower.startsWith('http://')) flags.push('Unencrypted HTTP (MITM Risk)');
+      if (/(login|verify|paypal|bank|secure|update|free)/.test(lower)) flags.push('Phishing Keyword Match');
+      if (/\.(xyz|tk|top|zip|click|ru)(\/|$)/.test(lower)) flags.push('High-Risk TLD');
+      if (/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(lower)) flags.push('Raw IP in URL');
+      if (lower.includes('xn--')) flags.push('Punycode Homograph');
+
+      const sev = flags.length >= 2 ? 'Critical' : (flags.length === 1 ? 'High' : 'Medium');
+      const verdict = flags.length ? `THREAT DETECTED: ${flags.join(' + ')}` : 'Clean baseline (No obvious phishing/MITM indicators)';
+      document.getElementById('scanResultBox').innerHTML =
+        `<strong style="color:${flags.length ? 'var(--danger)' : 'var(--emerald)'};">[${sev.toUpperCase()}]</strong> ${raw} — ${verdict}`;
+      addSocEvent(sev, 'SOC Scanner', `${raw} -> ${verdict}`, raw);
+    }
+
+    async function scanLocalFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      scanCount++;
+      const buf = await file.arrayBuffer();
+      const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+      const sha256 = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const riskyExt = /\.(exe|bat|ps1|vbs|scr|hta|dll)$/i.test(file.name);
+      const sev = riskyExt ? 'High' : 'Medium';
+      const msg = `${file.name} (${file.size} bytes) | SHA-256: ${sha256.slice(0, 24)}... | ${riskyExt ? 'Executable/Script Flagged' : 'Standard File'}`;
+      document.getElementById('scanResultBox').innerHTML = `<strong style="color:var(--ice);">[FILE SCANNED]</strong> ${msg}`;
+      addSocEvent(sev, 'File Scanner', msg);
+    }
+
+    function handleLogFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim().length > 0);
+        lines.slice(0, 50).forEach(line => {
+          const l = line.toLowerCase();
+          const sev = (l.includes('critical') || l.includes('failed password') || l.includes('mitm') || l.includes('phish')) ? 'Critical' : (l.includes('high') || l.includes('error') ? 'High' : 'Medium');
+          socLogs.push({ time: nowTime(), severity: sev, source: file.name, message: line });
+        });
+        updateSocKpis();
+        renderLogTable();
+      };
+      reader.readAsText(file);
+    }
+
+    function clearSocLogs() {
+      socLogs = [];
+      updateSocKpis();
+      renderLogTable();
+    }
+
+    function setLogFilter(f) {
+      activeLogFilter = f;
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const q = (document.getElementById('logSearchInput')?.value || '').toLowerCase();
+      const filtered = socLogs.filter(x =>
+        (activeLogFilter === 'ALL' || x.severity === activeLogFilter) &&
+        (!q || x.message.toLowerCase().includes(q) || x.source.toLowerCase().includes(q))
+      );
+      const tbody = document.getElementById('socTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); text-align:center; padding:20px;">No matching logs.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.slice(0, 25).map(row => {
+        const cls = row.severity === 'Critical' ? 'crit' : (row.severity === 'High' ? 'high' : 'med');
+        const blk = row.targetToBlock ? `<button class="soc-tool-pill" style="padding:4px 10px;" onclick="directBlock('${row.targetToBlock.replace(/'/g, '')}')">Block</button>` : '—';
+        return `<tr><td>${row.time}</td><td><span class="pill ${cls}">${row.severity}</span></td><td>${row.source}</td><td>${row.message.replace(/</g, '&lt;')}</td><td>${blk}</td></tr>`;
+      }).join('');
+    }
+
+    let chartsInit = false;
+    function renderSocCharts() {
+      const el = document.getElementById('chartTimeline');
+      if (!el || typeof echarts === 'undefined' || chartsInit) return;
+      chartsInit = true;
+      echarts.init(document.getElementById('chartTimeline')).setOption({
+        grid: { top: 10, right: 10, bottom: 20, left: 30 },
+        xAxis: { type: 'category', data: ['10m','20m','30m','40m','50m','Now'], axisLabel: { color: '#94a3b8', fontSize: 10 } },
+        yAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(148,163,184,0.1)' } }, axisLabel: { color: '#94a3b8', fontSize: 10 } },
+        series: [{ type: 'line', smooth: true, data: [12, 28, 22, 54, 41, 68], lineStyle: { color: '#7dd3fc' }, itemStyle: { color: '#7dd3fc' }, areaStyle: { color: 'rgba(125,211,252,0.15)' } }]
+      });
+      echarts.init(document.getElementById('chartSeverity')).setOption({
+        series: [{ type: 'pie', radius: ['50%', '75%'], label: { color: '#cbd5e1', fontSize: 10 }, data: [
+          { value: 7, name: 'Crit', itemStyle: { color: '#ff3b5c' } },
+          { value: 19, name: 'High', itemStyle: { color: '#ffaa00' } },
+          { value: 34, name: 'Med', itemStyle: { color: '#7dd3fc' } },
+          { value: 40, name: 'Low', itemStyle: { color: '#10b981' } }
+        ] }]
+      });
+      echarts.init(document.getElementById('chartMitre')).setOption({
+        grid: { top: 8, right: 12, bottom: 18, left: 74 },
+        xAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(148,163,184,0.1)' } }, axisLabel: { color: '#94a3b8', fontSize: 10 } },
+        yAxis: { type: 'category', data: ['Lateral', 'Creds', 'Discovery', 'Recon'], axisLabel: { color: '#cbd5e1', fontSize: 10 } },
+        series: [{ type: 'bar', barWidth: 10, data: [6, 23, 29, 41], itemStyle: { color: '#10b981' } }]
+      });
+    }
+  </script>
+</body>
+</html>

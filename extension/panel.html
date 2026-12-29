@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { margin: 0; padding: 18px; background: #040608; color: #f8fafc; font-family: system-ui, sans-serif; }
+    h2 { margin: 0 0 12px; color: #7dd3fc; font-size: 16px; }
+    .row { display: flex; gap: 10px; margin-bottom: 12px; }
+    button { padding: 8px 16px; border: none; border-radius: 999px; font-weight: 700; cursor: pointer; background: #d4ff00; color: #040608; }
+    pre { background: #090d12; border: 1px solid rgba(148,163,184,0.2); padding: 12px; border-radius: 8px; font-size: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h2>snoofyyBOxx // Aegis-NS Browser DevTools Console</h2>
+  <div class="row">
+    <button id="scanBtn">Scan Inspected Page URL</button>
+    <button id="blockBtn" style="background:#ff3b5c;color:#fff;">Direct Block Host</button>
+  </div>
+  <pre id="out">Ready inside browser Developer Console (F12).</pre>
+  <script>
+    async function getBase() {
+      const s = await chrome.storage.local.get("apiBase");
+      return s.apiBase || "http://127.0.0.1:8024";
+    }
+    document.getElementById("scanBtn").onclick = () => {
+      chrome.devtools.inspectedWindow.eval("location.href", async (url) => {
+        const base = await getBase();
+        const r = await fetch(`${base}/api/soc/scan-url`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target: url })
+        });
+        document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+      });
+    };
+    document.getElementById("blockBtn").onclick = () => {
+      chrome.devtools.inspectedWindow.eval("location.hostname", async (host) => {
+        const base = await getBase();
+        const r = await fetch(`${base}/api/aegis/block`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target: host })
+        });
+        document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+      });
+    };
+  </script>
+</body>
+</html>

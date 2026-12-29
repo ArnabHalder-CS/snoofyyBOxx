@@ -1,9 +1,9 @@
-# Ignore backend, local data, and scratch previews for now
-/backend/
-/frontend/
-/templates/
-/docs/
-/assets/
+# Local runtime data & build artifacts (never commit user logs/configs or build binaries)
+/backend/data/
+/dist/
+/build/
+*.spec
 __pycache__/
 *.pyc
+.venv/
 .DS_Store

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Blocked by snoofyyBOxx Aegis-NS</title></head>
+<body style="background:#040608;color:#f8fafc;font-family:system-ui,sans-serif;padding:60px;text-align:center;">
+  <h1 style="color:#ff3b5c;">Blocked by snoofyyBOxx Aegis-NS</h1>
+  <p id="msg" style="color:#94a3b8;font-size:15px;"></p>
+  <script>
+    const q = new URLSearchParams(location.search);
+    document.getElementById("msg").textContent = `Host "${q.get("host") || ""}" was blocked. ${q.get("reason") || "Matched Aegis-NS Blocklist."}`;
+  </script>
+</body>
+</html>
