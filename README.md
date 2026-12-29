@@ -1,10 +1,18 @@
-# snoofyyBOxx
+<p align="center">
+  <img src="./assets/snoofyyBOxx-hexwolf.jpg" alt="snoofyyBOxx Hex-Eye Wolf Logo" width="160" />
+</p>
 
-**Zero-VirtualBox Kali Linux CLI · OS-Enforced Aegis-NS Firewall · Sentinel X SIEM · Isolated Browsers — in one local-first workspace.**
+<h1 align="center">snoofyyBOxx</h1>
 
-[![Live Website](https://img.shields.io/badge/Website-snoofyyboxx.onrender.com-7dd3fc?style=for-the-badge)](https://snoofyyboxx.onrender.com/)
-[![Release](https://img.shields.io/badge/Release-v1.2.0-d4ff00?style=for-the-badge)](https://github.com/ArnabHalder-CS/snoofyyBOxx/releases/tag/v1.2.0)
-[![License](https://img.shields.io/badge/License-GPL--3.0-10b981?style=for-the-badge)](./LICENSE)
+<p align="center">
+  <strong>Zero-VirtualBox Kali Linux CLI · OS-Enforced Aegis-NS Firewall · Sentinel X SIEM · Isolated Browsers — in one local-first workspace.</strong>
+</p>
+
+<p align="center">
+  <a href="https://snoofyyboxx.onrender.com/"><img src="https://img.shields.io/badge/Website-snoofyyboxx.onrender.com-7dd3fc?style=for-the-badge" alt="Website" /></a>
+  <a href="https://github.com/ArnabHalder-CS/snoofyyBOxx/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/Release-v1.2.0-d4ff00?style=for-the-badge" alt="Release" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-10b981?style=for-the-badge" alt="License" /></a>
+</p>
 
 > **Why snoofyyBOxx?** Instead of installing a 10 GB VirtualBox VM, a 6 GB SIEM stack, and separate privacy tools, `snoofyyBOxx` gives you a hidden WSL2 Kali Rolling CLI (sharing normal host storage), an OS-enforced firewall with GeoIP/Google Maps threat tracking, a `< 50 MB` SIEM + malware scanner, and isolated browsers in one ~42 MB app.
 
