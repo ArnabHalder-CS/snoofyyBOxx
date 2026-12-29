@@ -986,6 +986,35 @@ async def get_install_status() -> dict[str, Any]:
     return dict(INSTALL_STATUS)
 
 
+def _windows_desktop_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+            val, _ = winreg.QueryValueEx(k, "Desktop")
+            if val:
+                dirs.append(Path(os.path.expandvars(str(val))))
+    except Exception:
+        pass
+    for env_var in ("OneDrive", "OneDriveConsumer", "OneDriveCommercial"):
+        od = os.environ.get(env_var)
+        if od:
+            dirs.append(Path(od) / "Desktop")
+    dirs.extend([
+        Path.home() / "Desktop",
+        Path.home() / "OneDrive" / "Desktop",
+        Path.home() / "Downloads",
+    ])
+    seen: set[str] = set()
+    unique: list[Path] = []
+    for d in dirs:
+        s = str(d)
+        if s not in seen:
+            seen.add(s)
+            unique.append(d)
+    return unique
+
+
 @app.post("/api/browsers/open")
 async def open_browser(req: BrowserRequest) -> dict[str, Any]:
     import tempfile, threading
@@ -993,6 +1022,14 @@ async def open_browser(req: BrowserRequest) -> dict[str, Any]:
     local_app = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
     prog86 = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
     prog64 = Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+
+    tor_candidates = [str(d / "Tor Browser/Browser/firefox.exe") for d in _windows_desktop_dirs()] + [
+        str(local_app / "Tor Browser/Browser/firefox.exe"),
+        str(local_app / "Programs/Tor Browser/Browser/firefox.exe"),
+        str(prog64 / "Tor Browser/Browser/firefox.exe"),
+        str(prog86 / "Tor Browser/Browser/firefox.exe"),
+        "torbrowser-launcher",
+    ]
 
     candidates_map = {
         "chrome": (
@@ -1023,13 +1060,7 @@ async def open_browser(req: BrowserRequest) -> dict[str, Any]:
             "Mozilla.Firefox",
         ),
         "tor": (
-            [
-                str(Path.home() / "Desktop/Tor Browser/Browser/firefox.exe"),
-                str(Path.home() / "Downloads/Tor Browser/Browser/firefox.exe"),
-                str(local_app / "Tor Browser/Browser/firefox.exe"),
-                str(prog64 / "Tor Browser/Browser/firefox.exe"),
-                "torbrowser-launcher",
-            ],
+            tor_candidates,
             "TorProject.TorBrowser",
         ),
     }
