@@ -740,13 +740,29 @@ def _os_firewall_rule(ip: str, add: bool = True) -> bool:
         return False
     rname = f"snoofyy_AEGIS_BLOCK_{ip}"
     try:
+        import ctypes
+        is_admin = bool(ctypes.windll.shell32.IsUserAnAdmin())
         if add:
-            p1 = subprocess.run(["netsh", "advfirewall", "firewall", "add", "rule", f"name={rname}_IN", "dir=in", "action=block", f"remoteip={ip}"], capture_output=True, timeout=4)
-            p2 = subprocess.run(["netsh", "advfirewall", "firewall", "add", "rule", f"name={rname}_OUT", "dir=out", "action=block", f"remoteip={ip}"], capture_output=True, timeout=4)
-            return p1.returncode == 0 and p2.returncode == 0
-        subprocess.run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rname}_IN"], capture_output=True, timeout=4)
-        subprocess.run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rname}_OUT"], capture_output=True, timeout=4)
-        return True
+            if is_admin:
+                p1 = subprocess.run(["netsh", "advfirewall", "firewall", "add", "rule", f"name={rname}_IN", "dir=in", "action=block", f"remoteip={ip}"], capture_output=True, timeout=4)
+                p2 = subprocess.run(["netsh", "advfirewall", "firewall", "add", "rule", f"name={rname}_OUT", "dir=out", "action=block", f"remoteip={ip}"], capture_output=True, timeout=4)
+                return p1.returncode == 0 and p2.returncode == 0
+            bat = (
+                f'netsh advfirewall firewall add rule name="{rname}_IN" dir=in action=block remoteip={ip} && '
+                f'netsh advfirewall firewall add rule name="{rname}_OUT" dir=out action=block remoteip={ip}'
+            )
+        else:
+            if is_admin:
+                subprocess.run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rname}_IN"], capture_output=True, timeout=4)
+                subprocess.run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rname}_OUT"], capture_output=True, timeout=4)
+                return True
+            bat = (
+                f'netsh advfirewall firewall delete rule name="{rname}_IN" & '
+                f'netsh advfirewall firewall delete rule name="{rname}_OUT"'
+            )
+        ps = f"$p = Start-Process cmd -ArgumentList '/c {bat}' -Verb RunAs -WindowStyle Hidden -Wait -PassThru; exit $p.ExitCode"
+        res = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=30)
+        return res.returncode == 0
     except Exception:
         return False
 
@@ -789,14 +805,14 @@ async def aegis_harden() -> dict[str, Any]:
         threading.Thread(target=_mirage_ssh_decoy, daemon=True).start()
 
     # 2. Apply elevated Windows Defender Firewall hardening (turn on all profiles + block inbound 21,23,135-139,445,3389)
-    ps_harden = (
-        "netsh advfirewall set allprofiles state on; "
-        "netsh advfirewall firewall delete rule name=snoofyy_HARDEN_PORTS > $null 2>&1; "
+    cmd_str = (
+        "netsh advfirewall set allprofiles state on & "
+        "netsh advfirewall firewall delete rule name=snoofyy_HARDEN_PORTS & "
         "netsh advfirewall firewall add rule name=snoofyy_HARDEN_PORTS dir=in action=block protocol=TCP localport=21,23,135-139,445,3389"
     )
     try:
         subprocess.Popen(
-            ["powershell", "-NoProfile", "-Command", f"Start-Process powershell -ArgumentList '-NoProfile -Command {ps_harden}' -Verb RunAs"],
+            ["powershell", "-NoProfile", "-Command", f'Start-Process cmd -ArgumentList "/c {cmd_str}" -Verb RunAs -WindowStyle Hidden'],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
     except Exception:
@@ -1129,8 +1145,8 @@ async def open_security_tool(req: BrowserRequest) -> dict[str, Any]:
         return {"ok": True, "launched": False, "installing": True, "message": f"Installing {t.upper()} automatically into snoofyy-core Linux backend..."}
     if winget_id and shutil.which("winget"):
         import threading
-        threading.Thread(target=lambda: subprocess.run(["winget", "install", winget_id, "--accept-package-agreements", "--accept-source-agreements"], capture_output=True), daemon=True).start()
-        return {"ok": True, "launched": False, "installing": True, "message": f"Downloading & installing {t.upper()} ({winget_id}) in background via host winget..."}
+        threading.Thread(target=_run_winget_install, args=(f"tool_{t}", winget_id, t.upper()), daemon=True).start()
+        return {"ok": True, "launched": False, "installing": True, "message": f"Installing {t.upper()} ({winget_id}) via winget (approve UAC if prompted)..."}
     return {"ok": False, "launched": False, "message": f"Could not auto-install {t.upper()} (winget/Linux subsystem unavailable)."}
 
 
