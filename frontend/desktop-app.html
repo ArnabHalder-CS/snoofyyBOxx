@@ -1456,10 +1456,10 @@ Windows CMD/PowerShell commands (dir, cls, ipconfig) are disabled. Type 'help' f
       const blk = document.getElementById('proxyBlockedVal');
       const txt = document.getElementById('proxyStatusText');
       const btn = document.getElementById('proxyToggleBtn');
-      if (st) { st.textContent = p.running ? 'ACTIVE (:8899)' : 'STOPPED'; st.style.color = p.running ? 'var(--emerald)' : 'var(--danger)'; }
+      if (st) { st.textContent = p.running ? (p.system_proxy ? 'ACTIVE (:8899 · SYSTEM)' : 'ACTIVE (:8899)') : 'STOPPED'; st.style.color = p.running ? 'var(--emerald)' : 'var(--danger)'; }
       if (ins) ins.textContent = p.inspected_count || 0;
       if (blk) blk.textContent = p.blocked_count || 0;
-      if (txt) txt.textContent = p.running ? 'Isolated Chrome & Brave sessions route through 127.0.0.1:8899 to block phishing & Aegis-NS blocklist hosts in real time.' : 'Guard Proxy is stopped. Enable it to filter isolated browser traffic.';
+      if (txt) txt.textContent = p.running ? 'Windows System Proxy (127.0.0.1:8899) & isolated browsers are actively filtered against phishing & Aegis-NS blocklist hosts.' : 'Guard Proxy is stopped and Windows System Proxy is restored.';
       if (btn) btn.textContent = p.running ? 'Disable Guard Proxy' : 'Enable Guard Proxy';
     }
 

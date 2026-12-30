@@ -1140,10 +1140,13 @@ def _run_winget_install(key: str, winget_id: str, label: str, post_launch_fn=Non
             capture_output=True, text=True, timeout=300,
         )
         if proc.returncode == 0:
-            INSTALL_STATUS[key] = {"status": "installed", "message": f"{label} installed!"}
-            _append_log("Medium", "Installer", f"Installed {label} ({winget_id})")
+            launched_msg = f"{label} installed!"
             if post_launch_fn:
-                post_launch_fn()
+                ok, _ = post_launch_fn()
+                if ok:
+                    launched_msg = f"{label} installed & opened!"
+            INSTALL_STATUS[key] = {"status": "installed", "message": launched_msg}
+            _append_log("Medium", "Installer", f"Installed {label} ({winget_id})")
         else:
             # Elevated UAC fallback for installers requiring admin (e.g. Proton VPN / WARP network drivers)
             INSTALL_STATUS[key] = {"status": "installing", "message": f"Waiting for Windows UAC approval to install {label}..."}
