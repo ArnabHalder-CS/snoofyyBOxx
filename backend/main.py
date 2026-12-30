@@ -191,10 +191,40 @@ def _lookup_geoip(ip: str) -> dict[str, Any]:
     return info
 
 
+def _pid_name_map() -> dict[str, str]:
+    mapping: dict[str, str] = {}
+    try:
+        import csv, io
+        proc = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=4)
+        for row in csv.reader(io.StringIO(proc.stdout)):
+            if len(row) >= 2:
+                mapping[row[1].strip()] = row[0].strip()
+    except Exception:
+        pass
+    return mapping
+
+
+def _windows_firewall_summary() -> dict[str, Any]:
+    profiles: dict[str, str] = {}
+    try:
+        proc = subprocess.run(["netsh", "advfirewall", "show", "allprofiles", "state"], capture_output=True, text=True, timeout=4)
+        cur = ""
+        for line in proc.stdout.splitlines():
+            s = line.strip()
+            if s.endswith("Profile Settings:"):
+                cur = s.replace("Profile Settings:", "").strip()
+            elif s.startswith("State") and cur:
+                profiles[cur] = s.split()[-1].strip()
+    except Exception:
+        pass
+    return profiles
+
+
 @app.get("/api/aegis/live-threats")
 async def aegis_live_threats() -> dict[str, Any]:
     blocks = set(_load_blocklist())
     peer_map: dict[str, dict[str, Any]] = {}
+    pid_map = _pid_name_map()
     try:
         proc = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, timeout=5)
         for line in proc.stdout.splitlines():
@@ -202,15 +232,18 @@ async def aegis_live_threats() -> dict[str, Any]:
             if len(parts) >= 5 and parts[0] == "TCP":
                 remote = parts[2]
                 state = parts[3]
+                pid = parts[4]
                 if ":" not in remote:
                     continue
                 r_ip, r_port = remote.rsplit(":", 1)
                 if r_ip in ("0.0.0.0", "127.0.0.1", "[::]", "::1", "*") or r_ip.startswith("127."):
                     continue
-                entry = peer_map.setdefault(r_ip, {"waves": 0, "ports": set(), "states": set()})
+                entry = peer_map.setdefault(r_ip, {"waves": 0, "ports": set(), "states": set(), "procs": set()})
                 entry["waves"] += 1
                 entry["ports"].add(r_port)
                 entry["states"].add(state)
+                pname = pid_map.get(pid, f"PID {pid}")
+                entry["procs"].add(f"{pname} ({pid})")
     except Exception:
         pass
 
@@ -219,6 +252,7 @@ async def aegis_live_threats() -> dict[str, Any]:
     for ip, meta in list(peer_map.items())[:40]:
         waves = meta["waves"]
         ports = sorted(meta["ports"])
+        procs = sorted(meta["procs"])
         c2_ports = {"4444", "5555", "6666", "1337", "9001", "31337", "9050", "9150"}
         is_c2 = any(p in c2_ports for p in ports)
         is_sensitive = any(p in ("21", "22", "23", "3389", "445", "3306") for p in ports)
@@ -246,6 +280,7 @@ async def aegis_live_threats() -> dict[str, Any]:
         threats.append({
             "ip": ip,
             "ports": ", ".join(ports[:4]),
+            "process": ", ".join(procs[:2]),
             "waves": waves,
             "stage": f"Stage {stage} · {waves} wave{'s' if waves != 1 else ''}",
             "attack_type": atk,
@@ -261,15 +296,21 @@ async def aegis_live_threats() -> dict[str, Any]:
         })
 
     threats.sort(key=lambda x: (x["severity"] != "Critical", x["severity"] != "High", -x["waves"]))
-    # Team Sync: if Aegis-NS detects a real Critical/High attack, alert Sentinel X SOC and auto-arm Mirage Decoy
     for t in threats:
         if t["severity"] in ("Critical", "High") and not t["blocked"]:
-            _append_log(t["severity"], "Aegis-NS -> Team Sync", f"{t['attack_type']} from {t['ip']} ({t['location']})", t["ip"])
+            _append_log(t["severity"], "Aegis-NS -> Team Sync", f"{t['attack_type']} from {t['ip']} via {t.get('process', 'unknown')} ({t['location']})", t["ip"])
             if not MIRAGE_ACTIVE["running"]:
                 import threading
                 MIRAGE_ACTIVE["running"] = True
                 threading.Thread(target=_mirage_ssh_decoy, daemon=True).start()
-    return {"ok": True, "count": len(threats), "normal_filtered": normal_filtered, "threats": threats, "blocks": list(blocks)}
+    return {
+        "ok": True,
+        "count": len(threats),
+        "normal_filtered": normal_filtered,
+        "firewall_profiles": _windows_firewall_summary(),
+        "threats": threats,
+        "blocks": list(blocks),
+    }
 
 
 class MobileConfigRequest(BaseModel):
@@ -484,7 +525,13 @@ def _handle_proxy_client(client: socket.socket) -> None:
             client.close()
             return
 
-        upstream = socket.create_connection((host, port), timeout=10)
+        try:
+            upstream = socket.create_connection((host, port), timeout=10)
+        except OSError as exc:
+            err_body = f"502 Bad Gateway: {host}:{port} ({exc})".encode("utf-8")
+            client.sendall(b"HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\n" + err_body)
+            client.close()
+            return
         if method == "CONNECT":
             client.sendall(b"HTTP/1.1 200 Connection Established\r\n\r\n")
         else:
@@ -516,12 +563,57 @@ def _guard_proxy_loop() -> None:
         GUARD_PROXY_STATE["running"] = False
 
 
+_PREV_WIN_PROXY: dict[str, Any] = {"saved": False, "enable": 0, "server": ""}
+
+
+def _set_windows_system_proxy(enable: bool) -> bool:
+    try:
+        import ctypes, winreg
+        key_path = r"Software\Microsoft\Windows\CurrentVersion\Internet Settings"
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE) as k:
+            if enable:
+                if not _PREV_WIN_PROXY["saved"]:
+                    try:
+                        _PREV_WIN_PROXY["enable"], _ = winreg.QueryValueEx(k, "ProxyEnable")
+                    except FileNotFoundError:
+                        _PREV_WIN_PROXY["enable"] = 0
+                    try:
+                        _PREV_WIN_PROXY["server"], _ = winreg.QueryValueEx(k, "ProxyServer")
+                    except FileNotFoundError:
+                        _PREV_WIN_PROXY["server"] = ""
+                    _PREV_WIN_PROXY["saved"] = True
+                winreg.SetValueEx(k, "ProxyEnable", 0, winreg.REG_DWORD, 1)
+                winreg.SetValueEx(k, "ProxyServer", 0, winreg.REG_SZ, "127.0.0.1:8899")
+                winreg.SetValueEx(k, "ProxyOverride", 0, winreg.REG_SZ, "localhost;127.0.0.1;<-loopback>")
+            else:
+                prev_en = int(_PREV_WIN_PROXY.get("enable", 0)) if _PREV_WIN_PROXY["saved"] else 0
+                prev_srv = str(_PREV_WIN_PROXY.get("server", "")) if _PREV_WIN_PROXY["saved"] else ""
+                winreg.SetValueEx(k, "ProxyEnable", 0, winreg.REG_DWORD, prev_en)
+                if prev_srv:
+                    winreg.SetValueEx(k, "ProxyServer", 0, winreg.REG_SZ, prev_srv)
+                _PREV_WIN_PROXY["saved"] = False
+        wininet = ctypes.windll.wininet
+        wininet.InternetSetOptionW(0, 39, 0, 0)  # INTERNET_OPTION_SETTINGS_CHANGED
+        wininet.InternetSetOptionW(0, 37, 0, 0)  # INTERNET_OPTION_REFRESH
+        return True
+    except Exception:
+        return False
+
+
 def _start_guard_proxy() -> None:
-    import threading
+    import atexit, threading
     if GUARD_PROXY_STATE["running"]:
         return
     GUARD_PROXY_STATE["running"] = True
+    GUARD_PROXY_STATE["system_proxy"] = _set_windows_system_proxy(True)
+    atexit.register(_stop_guard_proxy)
     threading.Thread(target=_guard_proxy_loop, daemon=True).start()
+
+
+def _stop_guard_proxy() -> None:
+    GUARD_PROXY_STATE["running"] = False
+    _set_windows_system_proxy(False)
+    GUARD_PROXY_STATE["system_proxy"] = False
 
 
 @app.get("/api/proxy/status")
@@ -532,9 +624,11 @@ async def proxy_status() -> dict[str, Any]:
 @app.post("/api/proxy/toggle")
 async def proxy_toggle() -> dict[str, Any]:
     if GUARD_PROXY_STATE["running"]:
-        GUARD_PROXY_STATE["running"] = False
+        _stop_guard_proxy()
+        _append_log("Medium", "Aegis-NS Guard Proxy", "Disabled Guard Proxy (:8899) & restored Windows System Proxy")
     else:
         _start_guard_proxy()
+        _append_log("Medium", "Aegis-NS Guard Proxy", "Enabled Guard Proxy (127.0.0.1:8899) & configured Windows System Proxy")
     return dict(GUARD_PROXY_STATE)
 
 
@@ -691,6 +785,76 @@ async def check_system_tampering() -> dict[str, Any]:
     }
 
 
+def _get_real_vpn_state() -> dict[str, Any]:
+    adapters: list[dict[str, str]] = []
+    try:
+        ps = (
+            "Get-NetAdapter -ErrorAction SilentlyContinue | "
+            "Where-Object { $_.Status -eq 'Up' -and ($_.InterfaceDescription -match 'WireGuard|Wintun|TAP|TUN|Proton|WARP|Cloudflare|Windscribe|OpenVPN|VPN' -or $_.Name -match 'VPN|WARP|Proton|WireGuard|Windscribe') } | "
+            "Select-Object Name,InterfaceDescription,LinkSpeed | ConvertTo-Json -Compress"
+        )
+        p = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=4)
+        out = (p.stdout or "").strip()
+        if out:
+            parsed = json.loads(out)
+            items = parsed if isinstance(parsed, list) else [parsed]
+            for it in items:
+                adapters.append({
+                    "name": str(it.get("Name", "")),
+                    "description": str(it.get("InterfaceDescription", "")),
+                })
+    except Exception:
+        pass
+
+    warp_connected = False
+    warp_raw = ""
+    if shutil.which("warp-cli"):
+        try:
+            wp = subprocess.run(["warp-cli", "status"], capture_output=True, text=True, timeout=3)
+            warp_raw = (wp.stdout or "").strip()
+            warp_connected = "connected" in warp_raw.lower() and "disconnected" not in warp_raw.lower()
+        except Exception:
+            pass
+
+    pub_ip, isp, country = "Unknown", "Unknown", "Unknown"
+    try:
+        req = urllib.request.Request("http://ip-api.com/json/?fields=query,isp,country", headers={"User-Agent": "snoofyyBOxx/1.0"})
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            d = json.loads(resp.read().decode("utf-8"))
+            pub_ip = d.get("query", pub_ip)
+            isp = d.get("isp", isp)
+            country = d.get("country", country)
+    except Exception:
+        pass
+
+    return {
+        "connected": bool(adapters or warp_connected),
+        "adapters": adapters,
+        "warp_connected": warp_connected,
+        "warp_status": warp_raw,
+        "public_ip": pub_ip,
+        "isp": isp,
+        "country": country,
+    }
+
+
+@app.get("/api/vpn/status")
+async def vpn_status() -> dict[str, Any]:
+    return _get_real_vpn_state()
+
+
+@app.post("/api/vpn/disconnect")
+async def vpn_disconnect() -> dict[str, Any]:
+    msgs = []
+    if shutil.which("warp-cli"):
+        subprocess.run(["warp-cli", "disconnect"], capture_output=True, timeout=5)
+        msgs.append("WARP disconnected")
+    subprocess.run(["rasdial", "/disconnect"], capture_output=True, timeout=5)
+    _append_log("Medium", "VPN Tunnel", "Requested VPN tunnel disconnect")
+    state = _get_real_vpn_state()
+    return {"ok": True, "message": "; ".join(msgs) if msgs else "Disconnected Windows RAS tunnels.", **state}
+
+
 @app.post("/api/vpn/connect")
 async def vpn_connect(req: BrowserRequest) -> dict[str, Any]:
     import threading
@@ -700,12 +864,19 @@ async def vpn_connect(req: BrowserRequest) -> dict[str, Any]:
     prog86 = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
 
     if v == "warp" and shutil.which("warp-cli"):
-        subprocess.run(["warp-cli", "connect"], capture_output=True, timeout=8)
-        _append_log("Medium", "VPN Tunnel", "Connected Cloudflare WARP via warp-cli")
-        return {"ok": True, "launched": True, "message": "Connected Cloudflare WARP tunnel."}
+        p = subprocess.run(["warp-cli", "connect"], capture_output=True, text=True, timeout=8)
+        state = _get_real_vpn_state()
+        _append_log("Medium", "VPN Tunnel", f"WARP connect requested (Connected={state['connected']}, IP={state['public_ip']})")
+        return {
+            "ok": p.returncode == 0,
+            "launched": True,
+            "tunnel_verified": state["connected"],
+            "message": f"WARP tunnel {'ACTIVE' if state['connected'] else 'connecting...'} | Public IP: {state['public_ip']} ({state['country']})",
+            **state,
+        }
 
     vpn_map = {
-        "proton": ([str(prog64 / "Proton/VPN/ProtonVPN.Launcher.exe"), str(prog86 / "Proton/VPN/ProtonVPN.Launcher.exe"), str(local_app / "Proton/VPN/ProtonVPN.Launcher.exe")], "Proton.ProtonVPN"),
+        "proton": ([str(prog64 / "Proton/VPN/ProtonVPN.Launcher.exe"), str(prog64 / "Proton/VPN/ProtonVPN.exe"), str(prog86 / "Proton/VPN/ProtonVPN.Launcher.exe"), str(local_app / "Proton/VPN/ProtonVPN.Launcher.exe")], "Proton.ProtonVPN"),
         "warp": ([str(prog64 / "Cloudflare/Cloudflare WARP/Cloudflare WARP.exe"), str(prog86 / "Cloudflare/Cloudflare WARP/Cloudflare WARP.exe")], "Cloudflare.Warp"),
         "windscribe": ([str(prog64 / "Windscribe/Windscribe.exe"), str(prog86 / "Windscribe/Windscribe.exe")], "Windscribe.Windscribe"),
         "tuxler": ([str(local_app / "TuxlerVPN/TuxlerVPN.exe"), str(prog64 / "TuxlerVPN/TuxlerVPN.exe")], ""),
@@ -715,20 +886,22 @@ async def vpn_connect(req: BrowserRequest) -> dict[str, Any]:
     def _try_vpn() -> tuple[bool, str]:
         for p in paths:
             if Path(p).is_file():
-                _launch_gui_app(["cmd", "/c", "start", "", p])
-                _append_log("Medium", "VPN Tunnel", f"Launched {v.title()} VPN client")
-                return True, f"Opened {v.title()} VPN client."
+                _launch_gui_app([p], cwd=str(Path(p).parent))
+                state = _get_real_vpn_state()
+                _append_log("Medium", "VPN Tunnel", f"Launched {v.title()} GUI (Tunnel active: {state['connected']})")
+                status_note = f"Tunnel ACTIVE ({state['public_ip']})" if state["connected"] else "GUI launched — sign in & click Connect in app, then check VPN Status"
+                return True, f"{v.title()}: {status_note}."
         return False, ""
 
     ok, msg = _try_vpn()
     if ok:
-        return {"ok": True, "launched": True, "message": msg}
+        return {"ok": True, "launched": True, "message": msg, **_get_real_vpn_state()}
     if INSTALL_STATUS.get(f"vpn_{v}", {}).get("status") == "installing":
         return {"ok": True, "launched": False, "installing": True, "message": INSTALL_STATUS[f"vpn_{v}"]["message"]}
     if winget_id and shutil.which("winget"):
         threading.Thread(target=_run_winget_install, args=(f"vpn_{v}", winget_id, f"{v.title()} VPN", _try_vpn), daemon=True).start()
-        return {"ok": True, "launched": False, "installing": True, "message": f"Installing {v.title()} VPN silently via winget (will auto-open when ready)..."}
-    return {"ok": False, "launched": False, "message": f"{v.title()} VPN client not found on host."}
+        return {"ok": True, "launched": False, "installing": True, "message": f"Installing {v.title()} VPN via winget (approve UAC if prompted)..."}
+    return {"ok": False, "launched": False, "message": f"{v.title()} VPN client not installed on host."}
 
 
 def _is_valid_ip(val: str) -> bool:
@@ -947,9 +1120,16 @@ async def download_extension() -> FileResponse:
 INSTALL_STATUS: dict[str, dict[str, Any]] = {}
 
 
-def _launch_gui_app(cmd_args: list[str]) -> None:
+def _launch_gui_app(cmd_args: list[str], cwd: str | None = None) -> int:
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    subprocess.Popen(cmd_args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
+    proc = subprocess.Popen(
+        cmd_args,
+        cwd=cwd,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=flags,
+    )
+    return proc.pid
 
 
 def _run_winget_install(key: str, winget_id: str, label: str, post_launch_fn=None) -> None:
@@ -1073,16 +1253,33 @@ async def open_browser(req: BrowserRequest) -> dict[str, Any]:
             if resolved:
                 profile_dir = Path(tempfile.gettempdir()) / f"snoofyy-isolated-{b}"
                 profile_dir.mkdir(parents=True, exist_ok=True)
-                proxy_flag = ["--proxy-server=http://127.0.0.1:8899"] if GUARD_PROXY_STATE.get("running") else []
+                proxy_on = bool(GUARD_PROXY_STATE.get("running"))
+                proxy_flag = ["--proxy-server=http://127.0.0.1:8899"] if proxy_on else []
+                exe_cwd = str(Path(resolved).parent)
                 if b in ("chrome", "brave", "edge"):
-                    cmd = ["cmd", "/c", "start", "", resolved, "--incognito", f"--user-data-dir={profile_dir}", "--no-first-run", *proxy_flag]
+                    cmd = [resolved, "--incognito", f"--user-data-dir={profile_dir}", "--no-first-run", *proxy_flag]
                 elif b == "firefox":
-                    cmd = ["cmd", "/c", "start", "", resolved, "-private-window"]
+                    prefs_file = profile_dir / "user.js"
+                    if proxy_on:
+                        prefs_file.write_text(
+                            'user_pref("network.proxy.type", 1);\n'
+                            'user_pref("network.proxy.http", "127.0.0.1");\n'
+                            'user_pref("network.proxy.http_port", 8899);\n'
+                            'user_pref("network.proxy.ssl", "127.0.0.1");\n'
+                            'user_pref("network.proxy.ssl_port", 8899);\n',
+                            encoding="utf-8",
+                        )
+                    elif prefs_file.exists():
+                        prefs_file.unlink()
+                    cmd = [resolved, "-no-remote", "-profile", str(profile_dir), "-private-window"]
                 else:
-                    cmd = ["cmd", "/c", "start", "", resolved]
-                _launch_gui_app(cmd)
-                _append_log("Medium", "Browser Launcher", f"Launched {b.title()} (Guard Proxy: {'ON' if proxy_flag else 'OFF'})")
-                return True, f"Opened {b.title()}{' with Aegis-NS Guard Proxy (:8899)' if proxy_flag else ''}."
+                    cmd = [resolved]
+                try:
+                    pid = _launch_gui_app(cmd, cwd=exe_cwd)
+                except OSError as exc:
+                    return False, f"Failed to launch {b.title()}: {exc}"
+                _append_log("Medium", "Browser Launcher", f"Launched {b.title()} (PID {pid}, Guard Proxy: {'ON' if proxy_on else 'OFF'})")
+                return True, f"Opened {b.title()} (PID {pid}){' with Aegis-NS Guard Proxy (:8899)' if proxy_on else ''}."
         return False, ""
 
     ok, msg = _try_launch()
@@ -2110,6 +2307,37 @@ def _provision_kali_sync() -> dict[str, Any]:
     }
 
 
+def _soc_live_telemetry_loop() -> None:
+    import time
+    seen: set[str] = {str(l.get("message", "")) for l in _read_logs(limit=120)}
+    while True:
+        try:
+            for channel in ("System", "Application"):
+                proc = subprocess.run(
+                    ["wevtutil", "qe", channel, "/c:8", "/rd:true", "/f:text"],
+                    capture_output=True, text=True, timeout=8,
+                )
+                for blk in [b.strip() for b in proc.stdout.split("Event[") if b.strip()]:
+                    lines = [l.strip() for l in blk.splitlines() if l.strip()]
+                    src = next((l.split(":", 1)[1].strip() for l in lines if l.startswith("Source:")), channel)
+                    eid = next((l.split(":", 1)[1].strip() for l in lines if l.startswith("Event ID:")), "0")
+                    lvl = next((l.split(":", 1)[1].strip() for l in lines if l.startswith("Level:")), "Information")
+                    dt = next((l.split(":", 1)[1].strip() for l in lines if l.startswith("Date:")), _now())
+                    if "error" not in lvl.lower() and "warning" not in lvl.lower() and "critical" not in lvl.lower():
+                        continue
+                    desc = next((l for l in lines[6:] if ":" not in l[:14]), f"Event ID {eid}")
+                    msg = f"[{src} #{eid}] {desc[:160]} ({dt[:19]})"
+                    if msg not in seen:
+                        seen.add(msg)
+                        if len(seen) > 400:
+                            seen = set(list(seen)[-200:])
+                        sev = "Critical" if "critical" in lvl.lower() else "High"
+                        _append_log(sev, f"WinEvent ({channel})", msg)
+        except Exception:
+            pass
+        time.sleep(30)
+
+
 @app.on_event("startup")
 async def _startup_auto_provision() -> None:
     import threading
@@ -2118,6 +2346,7 @@ async def _startup_auto_provision() -> None:
     if not _read_logs(limit=5):
         threading.Thread(target=_ingest_windows_event_logs, args=(12,), daemon=True).start()
     threading.Thread(target=_downloads_watchdog_loop, daemon=True).start()
+    threading.Thread(target=_soc_live_telemetry_loop, daemon=True).start()
     _start_guard_proxy()
     if _wsl_kernel_enabled() and not _embedded_linux_ready():
         threading.Thread(target=_provision_kali_sync, daemon=True).start()
