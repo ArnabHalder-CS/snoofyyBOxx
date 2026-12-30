@@ -635,44 +635,90 @@ async def proxy_toggle() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # #2: One-Brain Security Posture Score (0-100)
 # ---------------------------------------------------------------------------
+_OS_POSTURE_CACHE: dict[str, Any] = {"ts": 0.0, "fw_on": False, "defender_on": False}
+_CPU_PREV: dict[str, int] = {"idle": 0, "kernel": 0, "user": 0}
+
+
+def _get_live_cpu_pct() -> int:
+    try:
+        class FILETIME(ctypes.Structure):
+            _fields_ = [("dwLowDateTime", ctypes.c_uint32), ("dwHighDateTime", ctypes.c_uint32)]
+        idle, kernel, user = FILETIME(), FILETIME(), FILETIME()
+        if not ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)):
+            return 0
+        i = (idle.dwHighDateTime << 32) | idle.dwLowDateTime
+        k = (kernel.dwHighDateTime << 32) | kernel.dwLowDateTime
+        u = (user.dwHighDateTime << 32) | user.dwLowDateTime
+        pi, pk, pu = _CPU_PREV["idle"], _CPU_PREV["kernel"], _CPU_PREV["user"]
+        _CPU_PREV["idle"], _CPU_PREV["kernel"], _CPU_PREV["user"] = i, k, u
+        if pk == 0 and pu == 0:
+            return 0
+        di, dk, du = i - pi, k - pk, u - pu
+        total = dk + du
+        if total <= 0:
+            return 0
+        pct = int(round(((total - di) / total) * 100))
+        return max(0, min(100, pct))
+    except Exception:
+        return 0
+
+
+def _refresh_os_posture_cache() -> dict[str, Any]:
+    import time
+    now = time.time()
+    if now - _OS_POSTURE_CACHE["ts"] < 12.0:
+        return _OS_POSTURE_CACHE
+    fw_profiles = _windows_firewall_summary()
+    fw_on = bool(fw_profiles) and all(v.upper() == "ON" for v in fw_profiles.values())
+    defender_on = False
+    try:
+        p = subprocess.run(["sc", "query", "WinDefend"], capture_output=True, text=True, timeout=2)
+        defender_on = "RUNNING" in (p.stdout or "")
+    except Exception:
+        pass
+    _OS_POSTURE_CACHE.update({"ts": now, "fw_on": fw_on, "defender_on": defender_on})
+    return _OS_POSTURE_CACHE
+
+
 @app.get("/api/security/posture")
 async def security_posture() -> dict[str, Any]:
     cfg = _load_mobile_config()
-    proxy_on = bool(GUARD_PROXY_STATE.get("running"))
+    os_sec = _refresh_os_posture_cache()
+    proxy_on = bool(GUARD_PROXY_STATE.get("running") and GUARD_PROXY_STATE.get("system_proxy"))
     watchdog_on = bool(GUARDIAN_STATE.get("enabled"))
     quarantine_on = bool(cfg.get("auto_quarantine", False))
-    mobile_on = bool((cfg.get("ntfy_topic") or "").strip() or (cfg.get("webhook_url") or "").strip())
-    linux_on = _embedded_linux_ready()
+    baseline_on = BASELINE_FILE.is_file()
 
     risky_local = []
     for p in (21, 23, 3306):
         try:
-            with socket.create_connection(("127.0.0.1", p), timeout=0.15):
+            with socket.create_connection(("127.0.0.1", p), timeout=0.12):
                 risky_local.append(p)
         except OSError:
             pass
 
     score = 0
     checks = [
-        {"name": "Aegis-NS Guard Proxy (:8899)", "ok": proxy_on, "pts": 25},
-        {"name": "Guardian Downloads Watchdog", "ok": watchdog_on, "pts": 25},
-        {"name": "Auto-Quarantine Risky Files", "ok": quarantine_on, "pts": 15},
-        {"name": "Mobile Push Alert Connected", "ok": mobile_on, "pts": 15},
+        {"name": "Windows Defender Firewall (All Profiles)", "ok": os_sec["fw_on"], "pts": 20},
+        {"name": "Windows Defender Service (WinDefend)", "ok": os_sec["defender_on"], "pts": 15},
+        {"name": "Aegis-NS Guard Proxy & WinSystem Proxy", "ok": proxy_on, "pts": 20},
+        {"name": "Guardian Downloads Watchdog", "ok": watchdog_on, "pts": 15},
+        {"name": "Auto-Quarantine Risky Files", "ok": quarantine_on, "pts": 10},
+        {"name": "Tamper Integrity Baseline Saved", "ok": baseline_on, "pts": 10},
         {"name": "No Exposed DB/Telnet Ports (21/23/3306)", "ok": len(risky_local) == 0, "pts": 10, "detail": risky_local},
-        {"name": "Embedded Kali Linux (snoofyy-core)", "ok": linux_on, "pts": 10},
     ]
     for c in checks:
         if c["ok"]:
             score += c["pts"]
 
     grade = "A+" if score >= 90 else ("A" if score >= 80 else ("B" if score >= 65 else "C"))
-    return {"ok": True, "score": score, "grade": grade, "checks": checks, "proxy": dict(GUARD_PROXY_STATE)}
+    return {"ok": True, "score": score, "grade": grade, "checks": checks, "proxy": dict(GUARD_PROXY_STATE), "firewall_on": os_sec["fw_on"], "defender_on": os_sec["defender_on"]}
 
 
 @app.get("/api/mission/stream")
 async def mission_stream() -> dict[str, Any]:
     posture = await security_posture()
-    logs = _read_logs(limit=12)
+    all_logs = _read_logs(limit=200)
     class MEMORYSTATUSEX(ctypes.Structure):
         _fields_ = [
             ("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
@@ -691,6 +737,9 @@ async def mission_stream() -> dict[str, Any]:
         "score": posture["score"],
         "grade": posture["grade"],
         "checks": posture["checks"],
+        "firewall_on": posture["firewall_on"],
+        "defender_on": posture["defender_on"],
+        "cpu_pct": _get_live_cpu_pct(),
         "ram_pct": int(mem.dwMemoryLoad),
         "proxy": dict(GUARD_PROXY_STATE),
         "mirage": {"running": MIRAGE_ACTIVE["running"], "port": 2222, "probes_count": len(MIRAGE_PROBES)},
@@ -700,7 +749,9 @@ async def mission_stream() -> dict[str, Any]:
             "alerts_count": len(GUARDIAN_STATE.get("alerts", [])),
         },
         "blocks_count": len(_load_blocklist()),
-        "recent_logs": logs[:8],
+        "soc_total": len(all_logs),
+        "soc_threats": sum(1 for l in all_logs if l.get("severity") in ("Critical", "High")),
+        "recent_logs": all_logs[:8],
     }
 
 
